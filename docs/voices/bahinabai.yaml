@@ -1,0 +1,37 @@
+id: bahinabai
+kind: story
+person: Bahinabai
+born: '1628'
+died: '1700'
+country: India
+region: South Asia
+era: 17th century
+language: Marathi
+title: The calf that came to prayers
+text: >-
+  Bahinabai, a poet of the Marathi bhakti tradition, tells of a black calf that would take grass and water
+  only from her. It followed her to the well and to the kirtans, evenings of sung devotion, where it stood
+  listening and touched its head to the floor when everyone bowed. People laughed kindly and said that
+  it had worshipped Hari in an earlier life. Her husband, a Brahman with a violent temper, beat her over
+  her devotion. When the calf died she lay unconscious for days, and then saw the poet Tukaram in a dream:
+  he gave her nectar and a mantra. When her husband planned to leave her, she resolved that serving him
+  was her path to God. He fell ill, repented of insulting Tukaram and recovered, and the family went to
+  Dehu, where she recognised the singer from her dream.
+quote: I felt like a fish out of water
+quote_license: public domain in the United States (English translation of 1929)
+themes:
+  - faith
+  - love
+  - friendship
+tone: mixed
+worldview: Devotion to God and duty to a husband are one path; animals, too, have souls that listen.
+disputed: false
+dispute_note: null
+sources:
+  - title: 'Bahina Bai: A Translation of Her Autobiography and Verses (The Poet-Saints of Maharashtra)'
+    author: Bahinabai; trans. Justin E. Abbott
+    year: '1929'
+    publisher: Scottish Mission Industries, Poona
+    url: https://archive.org/details/in.ernet.dli.2015.61668
+    locator: Introduction (life dates); pp. 8-29, verses 14-42
+stats: []

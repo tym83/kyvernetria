@@ -1,0 +1,40 @@
+id: yosano-akiko
+kind: fragment
+person: Yosano Akiko
+born: '1878'
+died: '1942'
+country: Japan
+region: East Asia
+era: 20th century
+language: Japanese
+title: After the first cry
+text: >-
+  In a newspaper essay of 1909 the poet Yosano Akiko writes that during labour she hates men, because
+  not one of them can be of any help. Then she hears the child's first cry, feels that she has done something
+  no man in the world could do, and falls asleep ready to forgive everyone.
+quote: 男の憎い事などは産が済んだ一刹那に忘れてしまった
+quote_translation: the moment the birth was over I forgot all about hating men
+quote_license: public domain (own translation)
+themes:
+  - motherhood
+  - body
+  - health
+tone: mixed
+worldview: Birth is a great deed, and a woman may say aloud both how much it hurts and how proud she is.
+disputed: false
+dispute_note: null
+sources:
+  - title: 産屋物語 (Tales from the Birth Room)
+    author: 与謝野晶子 (Yosano Akiko)
+    year: '1909'
+    publisher: Aozora Bunko (first printed in the Tokyo Niroku Shimbun, March 1909)
+    url: https://www.aozora.gr.jp/cards/000885/files/3317_48836.html
+    locator: paragraphs on labour and on the first cry
+  - title: 作家別作品リスト：与謝野 晶子
+    author: Aozora Bunko
+    year: null
+    publisher: Aozora Bunko
+    url: https://www.aozora.gr.jp/index_pages/person885.html
+    locator: author record (life dates)
+stats:
+  - maternal-deaths-world

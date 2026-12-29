@@ -1,0 +1,57 @@
+id: lilly-ledbetter
+kind: story
+person: Lilly Ledbetter
+born: '1938'
+died: '2024'
+country: United States
+region: North America
+era: 20th-21st century
+language: English
+title: A note in the mailbox
+text: >-
+  Lilly Ledbetter worked for Goodyear in Gadsden, Alabama, for almost twenty years and was one of a handful
+  of women supervisors at the tyre plant. The company forbade its staff to discuss their pay, so she learned
+  about her own only when someone left an anonymous note in her mailbox: three male managers were earning
+  between 15 and 40 per cent more than she was. She went to court. A jury found that Goodyear had broken
+  the law, but in 2007 the Supreme Court ruled by five votes to four that she had complained too late.
+  A year later she told a Senate committee that she would never receive that money, and asked it to change
+  the law so that this would not happen to anyone else. In January 2009 the Lilly Ledbetter Fair Pay Act
+  was signed.
+quote: Goodyear prohibited us from discussing our salaries.
+quote_license: public domain (U.S. government publication)
+themes:
+  - pay_gap
+  - glass_ceiling
+  - work
+tone: mixed
+worldview: Fairness is worth fighting for even when only other people will benefit from the result.
+disputed: false
+dispute_note: null
+sources:
+  - title: 'Barriers to Justice: Examining Equal Pay for Equal Work (S. Hrg. 110-802)'
+    author: U.S. Senate, Committee on the Judiciary
+    year: '2008'
+    publisher: U.S. Government Printing Office
+    url: https://www.govinfo.gov/content/pkg/CHRG-110shrg48537/html/CHRG-110shrg48537.htm
+    locator: Statement of Lilly Ledbetter
+  - title: Ledbetter v. Goodyear Tire & Rubber Co., No. 05-1074
+    author: Supreme Court of the United States
+    year: '2007'
+    publisher: Legal Information Institute, Cornell Law School
+    url: https://www.law.cornell.edu/supct/html/05-1074.ZS.html
+    locator: syllabus and line-up of justices
+  - title: Lilly Ledbetter, the activist who inspired Fair Pay Act, dies at 86
+    author: Chandelis Duster
+    year: '2024'
+    publisher: NPR
+    url: https://www.npr.org/2024/10/14/nx-s1-5152538/lilly-ledbetter-pay-equity-obituary
+    locator: whole article
+  - title: Lilly Ledbetter
+    author: Encyclopedia of Alabama
+    year: null
+    publisher: Alabama Humanities Alliance
+    url: http://encyclopediaofalabama.org/article/lilly-ledbetter/
+    locator: first and second paragraphs (life dates)
+stats:
+  - earnings-ratio-us-2024
+  - pay-gap-eu-2024

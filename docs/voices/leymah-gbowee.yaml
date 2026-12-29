@@ -1,0 +1,46 @@
+id: leymah-gbowee
+kind: story
+person: Leymah Gbowee
+born: '1972'
+died: null
+country: Liberia
+region: Africa
+era: 21st century
+language: English
+title: Seven women and ten dollars
+text: >-
+  Early in 2003, with civil war closing in on Monrovia, seven women met in a makeshift office. They had
+  ten United States dollars and a conviction that violence would not end the war. The campaign they founded,
+  Women of Liberia Mass Action for Peace, spread from one community to more than fifty. Christian and
+  Muslim women came together, whatever their schooling or social class, and agreed on a single demand:
+  peace now. They walked when there was no transport, fasted when water was too expensive, stood with
+  their children in rain and sun, and confronted warlords and dictators. The Nobel committee's account
+  says that their demonstrations helped to press President Charles Taylor into signing a peace agreement
+  that year. Leymah Gbowee accepted the Nobel Peace Prize in 2011 in the name of women who continue to
+  work for peace.
+quote: we held hands in the face of danger
+quote_license: short quotation; © The Nobel Foundation 2011
+themes:
+  - safety
+  - friendship
+  - faith
+  - motherhood
+tone: mixed
+worldview: Peace is work that women of different faiths can do side by side, and it is done without weapons.
+disputed: false
+dispute_note: null
+sources:
+  - title: Nobel Lecture, Oslo, 10 December 2011
+    author: Leymah Gbowee
+    year: '2011'
+    publisher: The Nobel Foundation
+    url: https://www.nobelprize.org/uploads/2018/06/gbowee-lecture_en.pdf
+    locator: pp. 3-4
+  - title: 'Leymah Gbowee: Facts'
+    author: The Nobel Foundation
+    year: null
+    publisher: NobelPrize.org
+    url: https://www.nobelprize.org/prizes/peace/2011/gbowee/facts/
+    locator: life dates and the account of 2002-2003
+stats:
+  - violence-lifetime-world

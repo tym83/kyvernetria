@@ -1,0 +1,49 @@
+id: anandibai-joshee
+kind: story
+person: Anandibai Joshee
+born: '1865'
+died: '1887'
+country: India
+region: South Asia
+era: 19th century
+language: English
+title: I will go as a Hindu
+text: >-
+  Anandibai Joshee's only child was born in her fourteenth year and lived about ten days. She believed
+  the baby had died because no competent doctor was at hand, and the idea of studying medicine began there.
+  When she walked to school in Bombay with her books, people leaned out of windows to stare, laughed at
+  her and threw pebbles. In 1883, before leaving for America without her husband, she explained her decision
+  to an audience in Serampore: India needed women doctors, and she would change neither her customs nor
+  her dress nor her food. The bracelets her father had given her at her wedding were sold to pay for the
+  voyage. She graduated from the Woman's Medical College of Pennsylvania in 1886, was appointed to a hospital
+  in Kolhapur, and died in India in February 1887, before her twenty-second birthday.
+quote: I will go as a Hindu, and come back here to live as a Hindu.
+quote_license: public domain
+themes:
+  - health
+  - education
+  - motherhood
+  - safety
+  - faith
+tone: mixed
+worldview: A Hindu woman can cross the ocean for knowledge and remain a Hindu.
+disputed: true
+dispute_note: >-
+  Her birthplace. The biography that Caroline Dall published in 1888 gives Poona (Pune); the Library of
+  Congress gives Kalyan. Both give 31 March 1865.
+sources:
+  - title: The Life of Dr. Anandabai Joshee
+    author: Caroline Healey Dall
+    year: '1888'
+    publisher: Roberts Brothers, Boston
+    url: https://archive.org/details/lifeofdranandaba00dall
+    locator: p. 32 (the child); pp. 85-88 (Serampore address); p. 92 (bracelets)
+  - title: 'Anandibai Joshee: The First Indian Woman to Earn a Medical Degree in the United States'
+    author: Library of Congress
+    year: '2020'
+    publisher: Library of Congress, 4 Corners of the World
+    url: https://blogs.loc.gov/international-collections/2020/03/anandibai-joshee-the-first-indian-woman-to-earn-a-medical-degree-in-the-united-states/
+    locator: whole post
+stats:
+  - maternal-mortality-ratio-india
+  - married-by-18-india

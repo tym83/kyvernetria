@@ -1,0 +1,48 @@
+id: marie-bashkirtseff
+kind: fragment
+person: Marie Bashkirtseff
+born: '1858'
+died: '1884'
+country: France (born in Ukraine)
+region: Europe
+era: 19th century
+language: French
+title: To go out alone
+text: >-
+  Marie Bashkirtseff studies painting in Paris, and a young lady of her class does not walk there unaccompanied.
+  On 2 January 1879 she lists what she wants: to sit on a bench in the Tuileries, to stop at shop windows,
+  to enter churches and museums, and to stroll through the old streets in the evening.
+quote: What I long for is to be able to go out alone!
+quote_license: public domain (English translation of 1889)
+themes:
+  - safety
+  - body
+  - ordinary_day
+tone: hardship
+worldview: Freedom begins with an ordinary walk that nobody has to escort.
+disputed: true
+dispute_note: >-
+  Her year of birth. The title page of the 1889 translation and the Library of Congress heading give 1860;
+  the Encyclopedia of Ukraine gives November 1858 and calls 1860 a common error. The collection follows
+  the Encyclopedia of Ukraine.
+sources:
+  - title: 'Marie Bashkirtseff: The Journal of a Young Artist, 1860-1884'
+    author: Marie Bashkirtseff; trans. Mary J. Serrano
+    year: '1889'
+    publisher: Cassell & Company, New York
+    url: https://archive.org/details/mariebashkirtsef00bash
+    locator: p. 181, entry for Thursday, January 2, 1879
+  - title: Bashkirtseva, Mariia
+    author: Encyclopedia of Ukraine
+    year: null
+    publisher: Canadian Institute of Ukrainian Studies
+    url: https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CB%5CA%5CBashkirtsevaMariia.htm
+    locator: whole entry (life dates, birthplace)
+  - title: 'Library of Congress Name Authority File: Bashkirtseff, Marie, 1860-1884'
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress
+    url: https://id.loc.gov/authorities/names/label/Bashkirtseff%2C%20Marie%2C%201860-1884
+    locator: authorized heading (life dates)
+stats:
+  - women-avoid-places-eu

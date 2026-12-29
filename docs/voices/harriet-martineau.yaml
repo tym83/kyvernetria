@@ -1,0 +1,40 @@
+id: harriet-martineau
+kind: fragment
+person: Harriet Martineau
+born: '1802'
+died: '1876'
+country: England
+region: Europe
+era: 19th century
+language: English
+title: The happiest single woman in England
+text: >-
+  Her suitor fell ill and died before they could marry. Looking back a quarter of a century later, Harriet
+  Martineau writes that she is thankful to have stayed single: her strong will and anxious conscience
+  suit a life alone, and her business is to think, to learn and to say freely what she has learned.
+quote: I am probably the happiest single woman in England
+quote_license: public domain
+themes:
+  - life_without_children
+  - work
+  - love
+tone: joy
+worldview: Freedom to think and work alone is a complete life; she says this of herself and does not judge
+  wives and mothers.
+disputed: false
+dispute_note: null
+sources:
+  - title: Harriet Martineau's Autobiography, vol. 1
+    author: Harriet Martineau; ed. Maria Weston Chapman
+    year: '1877'
+    publisher: James R. Osgood and Company, Boston
+    url: https://archive.org/details/harrietmartineau01mart
+    locator: pp. 100-102
+  - title: 'Library of Congress Name Authority File: Martineau, Harriet, 1802-1876'
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress
+    url: https://id.loc.gov/authorities/names/label/Martineau%2C%20Harriet%2C%201802-1876
+    locator: authorized heading (life dates)
+stats:
+  - childless-at-45-england-wales
