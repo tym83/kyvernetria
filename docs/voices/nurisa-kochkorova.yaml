@@ -1,0 +1,32 @@
+id: nurisa-kochkorova
+kind: fragment
+person: Nurisa Kochkorova
+born: null
+died: null
+country: Kyrgyzstan
+region: Central Asia
+era: 20th century
+language: Not stated (published in English)
+title: Clean white sheets
+text: >-
+  Nurisa Kochkorova worked in a kindergarten in a cotton-growing part of southern Kyrgyzstan when
+  kindergartens there were new. The children, who slept on the floor at home, cried and would not go to bed,
+  because the white sheets made them think of hospital. At meals they ate only bread. At first their
+  parents were worried.
+quote: the sheets were too clean for them
+quote_license: CC BY 4.0
+themes:
+  - work
+  - ordinary_day
+tone: mixed
+worldview: A new way of life can frighten a child, even when it is only a clean bed.
+disputed: false
+dispute_note: null
+sources:
+  - title: "To Look at Life through Women's Eyes: Women's Oral Histories from the Former Soviet Union"
+    author: Andrea Pető (ed.); interview by Raya Osmonalieva
+    year: '2002'
+    publisher: Open Society Institute, Network Women's Program
+    url: https://www.opensocietyfoundations.org/uploads/a5356dd2-53a1-4b28-82f9-8a6021d5068a/OHBooklet.pdf
+    locator: pp. 29-30
+stats: []

@@ -1,0 +1,39 @@
+id: emily-ruete
+kind: story
+person: Emily Ruete (Sayyida Salme)
+born: '1844'
+died: '1924'
+country: Zanzibar (now Tanzania)
+region: Africa
+era: 19th century
+language: German (read in the 1888 English translation)
+title: A camel bone for a slate
+text: >-
+  At the house of Bet il Tani in Zanzibar, Sayyida Salme began teaching herself to write. She did it in
+  secret, because women were never given lessons in writing. She took the Koran as her guide and copied the
+  letters onto the shoulder blade of a camel, which was used there in place of a slate. When she needed some
+  finishing lessons in calligraphy, she made one of the family's slaves, who was known for his skill, her
+  writing master. Her friends laughed at her, but she went on. She never regretted the hours, because
+  writing later kept her in touch with the few loyal people in the home she had left far behind.
+quote: women never receive lessons in writing, and are not even allowed to show their skill therein
+quote_license: public domain
+themes:
+  - education
+tone: mixed
+worldview: The hours spent learning to write were worth it, whatever her friends said.
+disputed: false
+dispute_note: null
+sources:
+  - title: Memoirs of an Arabian Princess
+    author: Emily Ruete
+    year: '1888'
+    publisher: D. Appleton and Company, New York
+    url: https://archive.org/details/memoirsanarabia00ruetgoog
+    locator: chapter V, p. 47
+  - title: Emily Ruete
+    author: Wikipedia contributors
+    year: '2026'
+    publisher: Wikipedia
+    url: https://en.wikipedia.org/wiki/Emily_Ruete
+    locator: life dates
+stats: []

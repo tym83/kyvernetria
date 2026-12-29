@@ -1,0 +1,32 @@
+id: nosente
+kind: fragment
+person: Nosente
+born: null
+died: null
+country: South Africa
+region: Africa
+era: 19th-20th century
+language: Not stated (published in English)
+title: Six months in Port Elizabeth
+text: >-
+  Nosente and her husband walked for a week to visit his nephew in Port Elizabeth, and they stayed six
+  months. He worked for Europeans, and she was hired to wash and iron. What she did not like was the noise.
+  People passed all the time, trams rushed along the streets, and everything had to be bought, even
+  firewood and milk.
+quote: All the time people were passing backwards and forwards, backwards and forwards, talking and making a noise.
+quote_license: short quotation; all rights reserved, Northwestern University Press, 1963
+themes:
+  - work
+  - ordinary_day
+tone: mixed
+worldview: Tranquillity matters, and she found none in the city.
+disputed: false
+dispute_note: null
+sources:
+  - title: The Story of Nosente, the Mother of Compassion of the Xhosa Tribe, South Africa
+    author: Nosente, recorded by Monica Hunter
+    year: '1963'
+    publisher: Northwestern University Press (in Ten Africans, ed. Margery Perham; first published by Faber and Faber, 1936)
+    url: https://archive.org/details/in.ernet.dli.2015.75041
+    locator: p. 134
+stats: []

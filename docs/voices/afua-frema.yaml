@@ -1,0 +1,31 @@
+id: afua-frema
+kind: fragment
+person: Afua Frema
+born: null
+died: null
+country: Ghana
+region: Africa
+era: 20th century
+language: Twi (read in the archive's English translation)
+title: Beads to stay awake
+text: >-
+  When nobody was buying at the market in Kumasi, Afua Frema used to feel sleepy. So she made beads, as her
+  grandmother had done, and it kept her awake. Powder and pomade do not sell every day, but some people are
+  interested in beads now. That day a woman going to Ivory Coast had asked her to make ten.
+quote: if you get something to do, it makes you stay there nicely
+quote_license: short quotation; Kumasi Life Stories, for educational use only
+themes:
+  - work
+  - ordinary_day
+tone: ordinary
+worldview: A long day passes better when the hands have something to do.
+disputed: false
+dispute_note: null
+sources:
+  - title: Afua Frema (also known as Regina Donkor) Interview
+    author: Afua Frema, interviewed by Gracia Clark
+    year: '1995'
+    publisher: Kumasi Life Stories, African Oral Narratives, Michigan State University
+    url: https://aodl.org/oralnarratives/kumasilifestories/object/177-666-48/
+    locator: English translation (PDF), 37A, pp. 6-7
+stats: []
