@@ -1,0 +1,34 @@
+id: novgorod-letter-752
+kind: fragment
+person: Unknown woman of Novgorod
+born: null
+died: null
+country: Novgorod (present-day Russia)
+region: Europe
+era: late 11th or early 12th century
+language: Old Novgorodian
+title: Three times, and he has not come
+text: >-
+  On birch bark, a woman in Novgorod reproaches a man. She has sent to him three times, and he has not come.
+  What does he have against her? Part of the letter is lost. At the end she warns him: if he begins to mock
+  her, God will judge him, and so will she.
+quote: а ѧзъ тѧ есмѣла акꙑ братъ собѣ
+quote_translation: and I treated you like a brother
+quote_license: public domain (own translation)
+themes:
+  - love
+tone: hardship
+worldview: She has treated him like a brother, and she will not be laughed at.
+disputed: true
+dispute_note: >-
+  How to read two places. In R. Kovalev's translation she asks whether she has offended him by calling on him,
+  and says that she will never reject him. In Jos Schaeken's she asks whether she has wearied him with her
+  messages, and the second place is a question, "I leave you?". The retelling uses neither.
+sources:
+  - title: Грамота №752
+    author: Древнерусские берестяные грамоты (gramoty.ru); trans. R. Kovalev and Jos Schaeken
+    year: null
+    publisher: HSE University and the Institute for Slavic Studies, Russian Academy of Sciences
+    url: https://gramoty.ru/birchbark/document/show/novgorod/752/
+    locator: 'document 752: dates, text with word division, Russian translation and both English translations'
+stats: []

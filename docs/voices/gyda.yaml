@@ -1,0 +1,31 @@
+id: gyda
+kind: fragment
+person: Gyða
+born: null
+died: null
+country: Norway
+region: Europe
+era: Middle Ages
+language: Old Norse
+title: Go home
+text: >-
+  A piece of wood found at Bryggen in Bergen carries a short message in runes: Gyða says that you should go
+  home. It does not say who carved it, or who was meant. There are more runes on the other side, but the edition
+  gives no translation of them.
+quote: Gyða segir at þú gakk heim
+quote_translation: Gyða says that you should go home
+quote_license: public domain (normalised text and translation as given by Rundata-net)
+themes:
+  - ordinary_day
+tone: ordinary
+worldview: She wants somebody to go home.
+disputed: false
+dispute_note: null
+sources:
+  - title: N B149, Scandinavian Runic Inscription from Bryggen, Bergen
+    author: Rundata-net
+    year: null
+    publisher: Rundata-net
+    url: https://rundata.info/inscription/n-b149/
+    locator: normalisation and translation, sides A and B; object, material and location
+stats: []

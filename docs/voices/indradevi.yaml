@@ -1,0 +1,34 @@
+id: indradevi
+kind: fragment
+person: Indradevī
+born: null
+died: null
+country: Cambodia
+region: Southeast Asia
+era: late 12th or early 13th century
+language: Sanskrit
+title: A poem for a younger sister
+text: >-
+  A stone from the temple of Phimeanakas bears a Sanskrit poem composed by Queen Indradevī. It praises her
+  younger sister, Queen Jayarājadevī, who brought up hundreds of abandoned girls. After her sister's death
+  Indradevī was crowned in her turn. She writes about herself in the third person too: she taught a throng
+  of women from the palace.
+quote: Taking as her own issue a flock, hundreds-strong, of broken-down girls, abandoned by their mothers
+quote_license: short quotation from the translation by Trent Walker (2025); the Sanskrit original is in the
+  public domain
+themes:
+  - education
+  - faith
+  - work
+tone: mixed
+worldview: Learning is a merit worth praising in a poem, and she teaches other women.
+disputed: false
+dispute_note: null
+sources:
+  - title: 'Inscriptions of Indradevī, Chulalak, and Sujātā: Three Buddhist Queens from Cambodia and Thailand'
+    author: Trent Walker
+    year: '2025'
+    publisher: Hualin International Journal of Buddhist Studies 8.2
+    url: https://glorisunglobalnetwork.org/wp-content/uploads/2026/02/hualin8.2_walker.pdf
+    locator: pp. 127-136, inscription K. 485, stanzas 79-80, 95-98 and 102; p. 130 (authorship)
+stats: []
