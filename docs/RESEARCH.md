@@ -9,7 +9,9 @@ from.
 Last verified: 2026-09-24; claims 7 and 8 and the new claim 37 re-checked
 on 2026-10-04 (claim 5 only gained arithmetic on its verified numbers);
 claims 38 to 44 (Gestation) added on 2026-10-04; claims 27 and 31
-re-checked against their abstracts on 2026-11-08. All numbers below were checked against the cited
+re-checked against their abstracts on 2026-11-08; claims 45 to 48 (social
+experience) added and the dates of claim 37 extended to 1.38 on 2026-12-29.
+All numbers below were checked against the cited
 primary source (abstract or full text) or, where marked, against a reliable
 secondary summary of it. Nothing here is taken from memory.
 
@@ -740,9 +742,10 @@ innate or fixed.
   CVE-assigned vulnerabilities, dependency issues and critical core bugs are
   fixed. After that the series is end of life: no fixes, not even security
   fixes. Upstream maintains the three most recent minors. Dates used by
-  `kyvctl support` (retrieved 2026-10-04): 1.34 maintenance 2026-08-27, end
-  of life 2026-10-27; 1.35 2026-12-28 / 2027-02-28; 1.36 2027-04-28 /
-  2027-06-28; 1.37 2027-08-28 / 2027-10-28; 1.33 and 1.32 reached end of life
+  `kyvctl support` (retrieved 2026-10-04; 1.38 on 2026-12-29): 1.34
+  maintenance 2026-08-27, end of life 2026-10-27; 1.35 2026-12-28 /
+  2027-02-28; 1.36 2027-04-28 / 2027-06-28; 1.37 2027-08-28 / 2027-10-28;
+  1.38 2027-12-28 / 2028-02-28; 1.33 and 1.32 reached end of life
   on 2026-06-28 and 2026-02-28.
 - **What this means for Kyvernetria:** a mosaic release runs two minors, so
   it is supported only as long as the older one (Xp). That is about four
@@ -992,6 +995,105 @@ only through a secondary source, the entry says so.
 - **Sources:**
   - Bianchi, D. W., Zickwolf, G. K., Weil, G. J., Sylvester, S., & DeMaria, M. A. (1996). Male fetal progenitor cells persist in maternal blood for as long as 27 years postpartum. *PNAS*, 93(2), 705–708. https://doi.org/10.1073/pnas.93.2.705
   - Boddy, A. M., Fortunato, A., Wilson Sayres, M., & Aktipis, A. (2015). Fetal microchimerism and maternal health: a review and evolutionary analysis of cooperation and conflict beyond the womb. *BioEssays*, 37(10), 1106–1118. https://doi.org/10.1002/bies.201500059
+
+---
+
+## Social experience (not biology)
+
+The claims above are about average differences between people. The four below
+are about how women are treated: who does the unpaid work, who is promoted,
+who is paid what, and who feels safe walking home. None of it follows from
+anything in the first part, and nothing here is a trait of women. The
+figures come with a year and a place because they change with both.
+
+`kyvctl` has one command for each. A cluster has no women in it, so the
+commands do not measure any of this. They borrow the shape of the problem,
+because each names a real blind spot in operations: work nobody counts, a
+limit nobody sees, unequal terms for equal work, and a send-off without
+checking on the arrival.
+
+### 45. Unpaid care and domestic work
+
+- **Claim:** Women do most of the world's unpaid care and domestic work, and
+  usual economic accounts leave it out.
+- **Verdict:** SUPPORTED
+- **Wording:** Women do 76.2% of the hours spent on unpaid care work, more
+  than three times as much as men; the total is 16.4 billion hours a day
+  (ILO 2018, time-use data from 64 countries with two-thirds of the world's
+  working-age population). The UN's 2025 report on the Sustainable
+  Development Goals puts women's daily hours at 2.5 times men's. The two
+  differ in countries, years and method, so quote them with their source. In
+  2023, 748 million people were outside the labour force because of care
+  responsibilities: 708 million women and 40 million men (ILO 2024, 125
+  countries).
+- **Sources:**
+  - International Labour Organization (2018, 28 June). ILO: Urgent action needed to prevent looming global care crisis (on the report *Care work and care jobs for the future of decent work*). https://www.ilo.org/resource/news/ilo-calls-urgent-action-prevent-looming-global-care-crisis
+  - International Labour Organization (2024, October). Unpaid care work prevents 708 million women from participating in the labour market. https://www.ilo.org/resource/news/unpaid-care-work-prevents-708-million-women-participating-labour-market
+  - United Nations (2025). The Sustainable Development Goals Report 2025, Goal 5. https://unstats.un.org/sdgs/report/2025/Goal-05/
+
+### 46. The glass ceiling
+
+- **Claim:** Women are held back on the way to the top by barriers that
+  their qualifications do not explain.
+- **Verdict:** SUPPORTED (definition and evidence from the United States;
+  the share of managers is worldwide)
+- **Wording:** Women held 30.5% of managerial positions worldwide in 2025, up
+  3.6 percentage points since 2015, while they hold about 40% of all jobs (UN
+  2026). A share alone does not prove a ceiling. A glass ceiling means
+  that the disadvantage is stronger at the top than at lower levels and
+  grows later in a career. Cotter et al. (2001) turned that into four
+  criteria and found evidence of a glass ceiling for women in the United
+  States; racial inequalities among men did not follow the same pattern
+  (checked against the abstract).
+- **Sources:**
+  - United Nations (2026). The Sustainable Development Goals Report 2026, Goal 5. https://unstats.un.org/sdgs/report/2026/Goal-05/
+  - Cotter, D. A., Hermsen, J. M., Ovadia, S., & Vanneman, R. (2001). The glass ceiling effect. *Social Forces*, 80(2), 655–681. https://doi.org/10.1353/sof.2001.0091
+
+### 47. The gender pay gap
+
+- **Claim:** Women are paid less than men, also for the same work.
+- **Verdict:** SUPPORTED
+- **Wording:** Two different figures, not to be mixed. *Unadjusted:* the
+  median full-time woman earns 10.1% less than the median full-time man on
+  average across the OECD (2024 or latest year), from 29.0% less in Korea to
+  8.4% more in Luxembourg. It compares everyone with everyone, and
+  occupation, sector and seniority are all in it. *Same occupation, same
+  employer:* in 15 countries women still earned less in every one, from 7%
+  in Denmark and France to 26% in Japan; typically about half of the whole
+  gap is found within jobs (Penner et al., 2023).
+- **Sources:**
+  - OECD (2026). OECD Family Database, LMF1.5: Gender pay gaps for full-time workers. https://webfs.oecd.org/els-com/Family_Database/LMF_1_5_Gender_pay_gaps_for_full_time_workers.pdf
+  - Penner, A. M., et al. (2023). Within-job gender pay inequality in 15 countries. *Nature Human Behaviour*, 7(2), 184–189. https://doi.org/10.1038/s41562-022-01470-z
+
+### 48. Walking home
+
+- **Claim:** Women feel less safe than men walking alone after dark, and
+  change what they do because of it.
+- **Verdict:** SUPPORTED (self-report)
+- **Wording:** In 2024, 67% of women and 78% of men in 144 countries said
+  they feel safe walking alone at night where they live; in the United
+  States 58% and 84% (Gallup 2025). In Great Britain in early 2022, 82% of
+  women and 42% of men felt unsafe walking alone in a park or other open
+  space after dark. Among those who felt unsafe, 37% of women and 24% of men
+  had stopped walking in quiet places after dark (ONS 2022, 6,213 adults).
+  These are figures about feeling unsafe and about avoidance, not about how
+  often crime happens.
+- **Sources:**
+  - Gallup (2025). Global safety ratings reach record high (Global Safety Report 2025, news release). https://www.prnewswire.com/in/news-releases/global-safety-ratings-reach-record-high-302560123.html
+  - Office for National Statistics (2022). Perceptions of personal safety and experiences of harassment, Great Britain: 16 February to 13 March 2022. https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/bulletins/perceptionsofpersonalsafetyandexperiencesofharassmentgreatbritain/16februaryto13march2022
+
+### Experience → command
+
+| # | Experience | Command | What it borrows |
+|---|---|---|---|
+| 45 | Unpaid work is most of what keeps a household going and is missing from the accounts | `kyvctl housework`: what sidecars, DaemonSets, CronJobs and system namespaces request and use, and which of them request nothing | The accounting. Whether the share is too high is the reader's call; the command only makes it visible. |
+| 46 | A barrier that cannot be seen from below or from outside | `kyvctl ceiling`: containers throttled by their CPU limit on a node with idle CPU | The question asked: is it the capacity that ends here, or only the permission? A limit on a busy node is counted apart, because there more permission would not help. |
+| 47 | Unequal pay for equal work | `kyvctl paygap`: the same image, about the same use, different requests or limits | The within-job comparison, and the way the gap is counted (against the higher figure). It says "check", since a difference can have a reason. |
+| 48 | "Text me when you get home" | `kyvctl walkhome`: empties a node one pod at a time, the next only when the replacement is Ready elsewhere and back in its Services | The message on arrival. The pods are not in danger because of what they are; the way is made safe, and nobody is told to stay in. |
+
+[docs/voices](voices/README.md) holds a different kind of evidence: what
+individual women said about their own lives, each with its source. `kyvctl
+voices` shows them on request. They illustrate, and no feature rests on them.
 
 ---
 
