@@ -1,0 +1,31 @@
+id: sherua-eterat
+kind: fragment
+person: Šeru'a-eṭirat
+born: null
+died: null
+country: Assyria (present-day Iraq)
+region: West Asia
+era: Neo-Assyrian period, reign of Esarhaddon
+language: Akkadian (Neo-Assyrian)
+title: Have you done your homework?
+text: >-
+  A clay tablet from Nineveh carries the word of the king's daughter to Libbali-šarrat, the crown prince's
+  wife. Why does she not do her homework? People will ask whether this is the sister of Šeru'a-eṭirat, the
+  eldest daughter. The sender gives only her title, and the name is inferred from this sentence.
+quote: Why don't you write your tablet and do your homework?
+quote_license: CC BY-SA 3.0 (State Archives of Assyria Online, adapted from the edition by Mikko Luukko and
+  Greta Van Buylaere)
+themes:
+  - education
+tone: ordinary
+worldview: What people say about an unwritten tablet touches the name of the king's eldest daughter.
+disputed: false
+dispute_note: null
+sources:
+  - title: SAA 16 028. Dressing Down the Wife of the Crown Prince (ABL 0308)
+    author: Mikko Luukko and Greta Van Buylaere
+    year: '2002'
+    publisher: State Archives of Assyria Online; copy kept by the Internet Archive
+    url: https://web.archive.org/web/20230131231049/http://oracc.museum.upenn.edu/saao/saa16/P334196/html
+    locator: tablet K 01619b, obverse 1 to reverse 7; catalogue details
+stats: []

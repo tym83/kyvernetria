@@ -1,0 +1,39 @@
+id: umm-sitt-al-nas
+kind: story
+person: Umm Sitt al-Nās
+born: null
+died: null
+country: Egypt (letter found in the Cairo Geniza)
+region: Africa
+era: Middle Ages, undated in the source
+language: Judaeo-Arabic
+title: Not even a cap
+text: >-
+  Umm Sitt al-Nās writes on paper to her uncle that she cannot describe how miserable she is. The family moved
+  into one house, and her mother-in-law set her husband against her and told her to go away. She left without
+  even a cap and is staying with a widow. She asks him to collect a cap, a mantle and twenty dirhams, so that
+  she can travel to him. She has nobody else to turn to, she writes, and he should answer soon.
+quote: You are charitable to strangers, how far more to me, your child.
+quote_license: short quotation from the translation by S. D. Goitein (A Mediterranean Society, vol. 3), as
+  given by the Princeton Geniza Project
+themes:
+  - safety
+  - ordinary_day
+tone: hardship
+worldview: Relatives owe help to one another before they owe it to strangers.
+disputed: false
+dispute_note: null
+sources:
+  - title: 'Letter: T-S 10J9.13'
+    author: Princeton Geniza Project; trans. S. D. Goitein
+    year: null
+    publisher: Princeton Geniza Project
+    url: https://geniza.princeton.edu/en/documents/3077/
+    locator: PGPID 3077, description and translation, recto
+  - title: Protect me for (the tie of) blood and milk that is between us
+    author: Oded Zinger
+    year: null
+    publisher: Duke Center for Jewish Studies (first published by the Taylor-Schechter Genizah Research Unit)
+    url: https://jewishstudies.duke.edu/news/protect-me-tie-blood-and-milk-between-us
+    locator: first two paragraphs
+stats: []
