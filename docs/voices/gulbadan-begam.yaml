@@ -1,0 +1,30 @@
+id: gulbadan-begam
+kind: fragment
+person: Gulbadan Begam
+born: c. 1523
+died: '1603'
+country: Mughal Empire (Kabul, now Afghanistan)
+region: South Asia
+era: 16th century
+language: Persian (read in the 1902 English translation)
+title: To see the wild rhubarb
+text: >-
+  In Kabul the ladies of the court kept telling the Emperor Humayun, Gulbadan's half-brother, that the riwaj, a
+  mountain plant like rhubarb, must be coming up. He took them out to see it. It was a moonlit night, and they
+  talked and told stories while others sang softly. In the hills the riwaj had put out its leaves.
+quote: We went to the skirts of the hills and when it was evening, we walked about.
+quote_license: public domain
+themes:
+  - ordinary_day
+tone: joy
+worldview: She remembers the nights that the family spent together in talk.
+disputed: false
+dispute_note: null
+sources:
+  - title: The History of Humāyūn (Humāyūn-nāma)
+    author: Gulbadan Begam; translated by Annette S. Beveridge
+    year: '1902'
+    publisher: Royal Asiatic Society, London
+    url: https://archive.org/details/historyofhumayun00gulbrich
+    locator: pp. 188-190; life dates in the introduction
+stats: []
