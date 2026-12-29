@@ -146,7 +146,8 @@ func (w *walk) plan(ctx context.Context) (*plan, error) {
 		DeleteEmptyDirData: w.deleteLocal, ChunkSize: pageSize, Out: io.Discard, ErrOut: io.Discard}
 	list, errs := h.GetPodsForDeletion(w.node)
 	if len(errs) > 0 {
-		return nil, fmt.Errorf("nobody has left %s yet, because some couldn't arrive anywhere: %w", w.node, errors.Join(errs...))
+		return nil, fmt.Errorf("nobody has left %s yet, because some couldn't arrive anywhere: %s", w.node,
+			strings.ReplaceAll(errors.Join(errs...).Error(), "(use --force to override)", "(nothing would start them again)"))
 	}
 	p := &plan{node: node}
 	for _, pod := range list.Pods() {

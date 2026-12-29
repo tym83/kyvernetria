@@ -253,7 +253,7 @@ func TestWalkHomeRefusesToStart(t *testing.T) {
 		objects []runtime.Object
 		want    string
 	}{
-		"bare pod":      {[]runtime.Object{readyNode("node-1"), readyNode("node-2"), &bare, &fine}, "shop/bare"},
+		"bare pod":      {[]runtime.Object{readyNode("node-1"), readyNode("node-2"), &bare, &fine}, "no controller (nothing would start them again): shop/bare"},
 		"local data":    {[]runtime.Object{readyNode("node-1"), readyNode("node-2"), &scratch, &fine}, "shop/scratch"},
 		"nowhere to go": {[]runtime.Object{readyNode("node-1"), closed, &fine}, "no other node is Ready"},
 		"no such node":  {[]runtime.Object{readyNode("node-2")}, `"node-1" not found`},

@@ -18,6 +18,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -27,6 +28,7 @@ import (
 	"k8s.io/client-go/kubernetes/scheme"
 	v1core "k8s.io/client-go/kubernetes/typed/core/v1"
 	"k8s.io/client-go/metadata"
+	restclient "k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/record"
 	metricsclient "k8s.io/metrics/pkg/client/clientset/versioned"
 
@@ -68,6 +70,17 @@ func newKyvernetriaPlaceMemoryController(ctx context.Context, controllerContext 
 	}, controllerName), nil
 }
 
+// kyvernetriaClientConfig returns the config for clients the builder does
+// not make itself. ControllerContext had a shortcut for this until 1.37;
+// the builder's own method is in both alleles.
+func kyvernetriaClientConfig(c ControllerContext, name string) (*restclient.Config, error) {
+	config, err := c.ClientBuilder.Config(name)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create Kubernetes client config for %q: %w", name, err)
+	}
+	return config, nil
+}
+
 func newKyvernetriaRelationshipsControllerDescriptor() *ControllerDescriptor {
 	return &ControllerDescriptor{
 		name:        KyvernetriaRelationshipsController,
@@ -76,7 +89,7 @@ func newKyvernetriaRelationshipsControllerDescriptor() *ControllerDescriptor {
 }
 
 func newKyvernetriaRelationshipsController(ctx context.Context, controllerContext ControllerContext, controllerName string) (Controller, error) {
-	config, err := controllerContext.NewClientConfig("kyvernetria-relationships")
+	config, err := kyvernetriaClientConfig(controllerContext, "kyvernetria-relationships")
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +138,7 @@ func newKyvernetriaGestationControllerDescriptor() *ControllerDescriptor {
 }
 
 func newKyvernetriaGestationController(ctx context.Context, controllerContext ControllerContext, controllerName string) (Controller, error) {
-	config, err := controllerContext.NewClientConfig("kyvernetria-gestation")
+	config, err := kyvernetriaClientConfig(controllerContext, "kyvernetria-gestation")
 	if err != nil {
 		return nil, err
 	}
