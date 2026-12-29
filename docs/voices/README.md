@@ -21,7 +21,7 @@ Each voice is one file, `<id>.yaml`:
 | `sources` | `title`, `author`, `year`, `publisher`, `url` and `locator` (page, chapter or section) |
 | `stats` | Identifiers of related facts in `stats.yaml` |
 
-`stats.yaml` is a list of facts with `id`, `claim`, `value`, `unit`, `year` (the year the data describe), `country` and `source`. A `source` has `title` and `url`, and a `locator` with the page when it is a report. `year` is the publication year when the source does not give one for the data.
+`stats.yaml` is a list of facts with `id`, `themes` (a fact can stand without a voice), `claim`, `value`, `unit`, `year` (the year the data describe), `country` and `source`. A `source` has `title` and `url`, and a `locator` with the page when it is a report. `year` is the publication year when the source does not give one for the data.
 
 ## How the texts were chosen
 

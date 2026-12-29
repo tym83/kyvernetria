@@ -52,7 +52,8 @@ Corrected in the statistics:
 - `unpaid-care-hours-world`, `earnings-ratio-us-2024`, `pay-gap-eu-2024`, `violence-lifetime-world` and `women-avoid-places-eu` now state whom and what they cover.
 - `women-in-parliaments-world` now cites IPU Parline. It was unlinked from Gulzhan Kokbayeva and Ruby Payne-Scott, whose stories have nothing to do with parliaments, and is not linked to any voice.
 - `earnings-ratio-us-2024` was unlinked from Ruby Payne-Scott, who worked in Australia in the 1940s.
-- `women-avoid-places-eu` was moved from Marie Bashkirtseff to Anandibai Joshee, who was harassed on her way to school. It describes Europe in 2019 and is a comparison, not a figure for her time.
+- `women-avoid-places-eu` was unlinked from Marie Bashkirtseff, who does not write about fear of attack. It is not tied to a voice and is found by its theme, `safety`.
+- The licence of the Vindolanda translation is stated with the reservation that the site names CC BY 4.0 for its texts in general.
 - `female-basic-wage-australia-1950` was added and linked to Ruby Payne-Scott, and `women-in-management-us-2025` was added and linked to Lilly Ledbetter.
 
 Not verified:
