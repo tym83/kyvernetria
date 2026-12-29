@@ -14,7 +14,7 @@ text: >-
   because the white sheets made them think of hospital. At meals they ate only bread. At first their
   parents were worried.
 quote: the sheets were too clean for them
-quote_license: CC BY 4.0
+quote_license: CC BY 4.0 (as stated by the SSOAR repository)
 themes:
   - work
   - ordinary_day
@@ -29,4 +29,10 @@ sources:
     publisher: Open Society Institute, Network Women's Program
     url: https://www.opensocietyfoundations.org/uploads/a5356dd2-53a1-4b28-82f9-8a6021d5068a/OHBooklet.pdf
     locator: pp. 29-30
+  - title: "To Look at Life through Women's Eyes (repository record)"
+    author: Andrea Pető (ed.)
+    year: '2002'
+    publisher: SSOAR, Social Science Open Access Repository
+    url: https://www.ssoar.info/ssoar/handle/document/72017
+    locator: licence
 stats: []

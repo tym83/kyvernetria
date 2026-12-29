@@ -30,10 +30,10 @@ sources:
     publisher: D. Appleton and Company, New York
     url: https://archive.org/details/memoirsanarabia00ruetgoog
     locator: chapter V, p. 47
-  - title: Emily Ruete
-    author: Wikipedia contributors
-    year: '2026'
-    publisher: Wikipedia
-    url: https://en.wikipedia.org/wiki/Emily_Ruete
-    locator: life dates
+  - title: Ruete, Emilie, 1844-1924
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress Name Authority File
+    url: https://id.loc.gov/authorities/names/n83149451
+    locator: life dates in the heading
 stats: []

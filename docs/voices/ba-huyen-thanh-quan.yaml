@@ -22,9 +22,10 @@ tone: mixed
 worldview: On the road she thinks of her country and her home, and keeps the feeling to herself.
 disputed: true
 dispute_note: >-
-  Printed versions of the poem differ. The 1930 anthology has "chợ mấy nhà" (a few market houses), and some
-  readers prefer "rợ mấy nhà" (a few houses of hill people). Reference works give her dates as 1805-1848, but
-  the 1930 anthology gives none.
+  Printed versions of the poem differ. The 1930 anthology has "chợ mấy nhà" (a few market houses),
+  and some readers prefer "rợ mấy nhà" (a few houses of hill people). The author page at Vietnamese
+  Wikisource gives her dates as 1805-1848, but the anthology gives none and the Library of Congress
+  says only that she was active in the 19th century, so the years are left out.
 sources:
   - title: Qua Đèo Ngang, in Quốc văn trích diễm
     author: Bà Huyện Thanh Quan; anthology by Dương Quảng Hàm
@@ -38,4 +39,16 @@ sources:
     publisher: Vietnamese Wikisource
     url: https://vi.wikisource.org/wiki/Qua_đèo_Ngang_(Bà_Huyện_Thanh_Quan)
     locator: note on line 4
+  - title: Bà Huyện Thanh Quan (author page)
+    author: Wikisource contributors
+    year: null
+    publisher: Vietnamese Wikisource
+    url: https://vi.wikisource.org/wiki/Tác_gia:Bà_Huyện_Thanh_Quan
+    locator: life dates
+  - title: Bà Huyện Thanh Quan, active 19th century
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress Name Authority File
+    url: https://id.loc.gov/authorities/names/n93107277
+    locator: heading
 stats: []
