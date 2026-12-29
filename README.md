@@ -58,8 +58,8 @@ small wrapper, `x-inactivation`:
 
 ```text
 /usr/local/bin/kube-apiserver      x-inactivation
-/usr/local/bin/kube-apiserver.Xm   built from Kubernetes v1.37.2 + Kyvernetria
-/usr/local/bin/kube-apiserver.Xp   built from Kubernetes v1.36.6 + Kyvernetria
+/usr/local/bin/kube-apiserver.Xm   built from Kubernetes v1.38.0 + Kyvernetria
+/usr/local/bin/kube-apiserver.Xp   built from Kubernetes v1.37.4 + Kyvernetria
 ```
 
 kube-controller-manager and kube-scheduler always run the older allele (Xp).
@@ -71,7 +71,7 @@ talk to, so only kube-apiserver varies from node to node.
   `/var/lib/kyvernetria`. Every later start on that node inherits it.
 - **Mosaic.** Across three control-plane nodes you usually get both alleles.
   `kyvctl mosaic` shows which node expresses which. An Xm apiserver runs with
-  `--emulated-version` set to the Xp minor (1.36), so both alleles serve the
+  `--emulated-version` set to the Xp minor (1.37), so both alleles serve the
   same API and the same feature-gate defaults and differ only in their code.
   The upstream mixed-version peer proxy is enabled (`--peer-ca-file`), so a
   request for a resource one apiserver does not serve is forwarded to a peer
@@ -85,7 +85,7 @@ talk to, so only kube-apiserver varies from node to node.
 - **Honest limits.** Two builds are diverse, not independent: the classic
   N-version experiment (Knight & Leveson 1986) found far more coincident
   failures than independence predicts. Emulation also narrows the
-  diversity: the Xm build runs 1.36 semantics, so the alleles share one API
+  diversity: the Xm build runs 1.37 semantics, so the alleles share one API
   contract and differ only in implementation. And a mosaic cluster
   permanently runs the mixed-version configuration that upstream supports
   during an upgrade.
@@ -105,7 +105,7 @@ kyvctl include pod/api-7f9c-x2kq    let it back in
 kyvctl calm [-A] [--since 6h]       fold a flood of warnings into the few that matter
 kyvctl diagnose autoimmune          workloads the Immunity plugin rejects that look like your own
 kyvctl mosaic                       which kube-apiserver allele each control-plane node expresses
-kyvctl support [--on 2027-07-01]    how long each minor the cluster runs is supported
+kyvctl support [--on 2027-11-01]    how long each minor the cluster runs is supported
 kyvctl conceive web --due 2026-11-01 --size 500m/512Mi --replicas 3
                                     plan a launch: reserve room, screen every trimester
 kyvctl screen web                   prenatal screening, now
@@ -114,7 +114,59 @@ kyvctl apgar web|deploy/web         the launch's Apgar scores, sign by sign
 kyvctl growth web                   its use against its own trajectory and its requests
 kyvctl remember [--all]             the services born here that have left
 kyvctl checkup [-A] [-l selector]   Ready pods that show what Ready doesn't
+kyvctl housework                    what the cluster spends on keeping itself running, and who does it
+kyvctl ceiling [-A]                 containers held down by their CPU limit while the node has CPU to spare
+kyvctl paygap [-A]                  the same work with different requests and limits
+kyvctl walkhome node/NAME           empty a node one pod at a time, each when the one before has arrived
+kyvctl voices [list|show ID]        a woman's voice, with its sources
 ```
+
+Most of them work on any Kubernetes cluster, not only on Kyvernetria.
+
+## Social experience
+
+The table above is about average sex differences. Four commands are about
+something else: how women are treated. That is social experience and not
+biology, so it has its own section in
+[docs/RESEARCH.md](docs/RESEARCH.md#social-experience-not-biology), with
+primary sources, years and countries. Each command asks a question an
+administrator should ask anyway.
+
+| Command | What it answers | The experience it is named after |
+|---|---|---|
+| `kyvctl housework` | How much CPU and memory go to sidecars, DaemonSets, CronJobs and system namespaces, which workloads do that work, and which of them request nothing, so that the scheduler counts them as free | Women do 76.2% of the world's hours of unpaid care work (ILO 2018, 64 countries) |
+| `kyvctl ceiling` | Which containers were throttled by their own CPU limit while their node had idle CPU, from the kubelets' cAdvisor metrics | Women held 30.5% of managerial positions worldwide in 2025 and about 40% of all jobs (UN 2026) |
+| `kyvctl paygap` | Which containers run the same image and use about as much, yet have different requests or limits | The median full-time woman earns 10.1% less than the median man across the OECD (2024). In 15 countries a gap of 7% to 26% remains in the same occupation at the same employer (Penner et al. 2023) |
+| `kyvctl walkhome` | Whether each pod leaving a node has arrived: the next one sets off only when the replacement is Ready elsewhere and back in its Services | 67% of women and 78% of men feel safe walking alone at night where they live (Gallup, 144 countries, 2024) |
+
+The first three only read. They need metrics to say anything about use:
+`ceiling` asks each kubelet through the API server (`get` on `nodes/proxy`),
+`housework` and `paygap` use metrics-server. Without access they say what
+they could not see and guess nothing. `walkhome` cordons the node and evicts
+through the Eviction API, so PodDisruptionBudgets and grace periods hold;
+Ctrl-C stops it between two pods, and `--dry-run` shows the plan. Details
+are in [docs/OPERATIONS.md](docs/OPERATIONS.md#housework-ceiling-paygap-and-walkhome).
+
+### Voices
+
+`kyvctl voices` tells one true story, or a fragment of one, from a
+collection compiled into the binary: women from different countries,
+centuries and worldviews, in short retellings, with a brief quotation where
+the source allows it. A story rests on a primary source or on two
+independent ones, every source is listed, and what is disputed is marked so.
+The collection and its rules live in [docs/voices](docs/voices/README.md),
+and a test enforces them.
+
+```bash
+kyvctl voices                                # one at random
+kyvctl voices list --theme unpaid_work       # also --country and --kind
+kyvctl voices show martha-ballard -o json
+```
+
+Voices speak only when asked. No other command prints them and they never
+reach the cluster's events. The one exception has to be requested too: with
+`--voices`, the four commands above add a voice and a statistic on their
+theme.
 
 ## Gestation: launching a service
 
@@ -155,6 +207,11 @@ Requirements: Go and [crane](https://github.com/google/go-containerregistry/tree
 hack/build.sh binaries   # fetch both upstream tags, patch, compile (no Docker needed)
 ```
 
+Each [release](https://github.com/tym83/kyvernetria/releases) has the same
+things ready-made: `kyvctl` for Linux, macOS and Windows, the archive for
+nodes (`kyvernetria-<release>-linux-<arch>.tar.gz`), their checksums, and
+images for amd64 and arm64 in `ghcr.io/tym83/kyvernetria`.
+
 Each tree is compiled with the Go version it pins and with upstream's build
 tags. Images are named `ghcr.io/tym83/kyvernetria/<component>:<version>`;
 the installer imports them into containerd on each node and pins them, so
@@ -187,7 +244,13 @@ day-2 operations are described in [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ```bash
 hack/build.sh images     # kind node image with both alleles
-kind create cluster --config deploy/kind/mosaic.yaml --image kyvernetria/node:v1.37.2-kyvernetria.0
+kind create cluster --config deploy/kind/mosaic.yaml --image kyvernetria/node:v1.38.0-kyvernetria.0
+```
+
+or, without building anything:
+
+```bash
+kind create cluster --config deploy/kind/mosaic.yaml --image ghcr.io/tym83/kyvernetria/node:v1.38.0-kyvernetria.0
 ```
 
 Four nodes on one machine need about 8 GB for Docker and raised inotify limits
@@ -297,9 +360,9 @@ follow new releases:
 - `distro/kuberoot/kyvernetria/` is the kuberoot distribution and
   `hack/kuberoot.sh` builds it.
 
-Supported upstream releases: v1.37.2 (Xm) and v1.36.6 (Xp). A release is
-supported as long as its older minor: until 2027-07-28 for this one (1.36's
-upstream end of life, 2027-06-28, plus the 30-day upgrade grace). See
+Supported upstream releases: v1.38.0 (Xm) and v1.37.4 (Xp). A release is
+supported as long as its older minor: until 2027-11-27 for this one (1.37's
+upstream end of life, 2027-10-28, plus the 30-day upgrade grace). See
 [docs/OPERATIONS.md](docs/OPERATIONS.md#support-window).
 
 ## Things to know before running it

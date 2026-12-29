@@ -432,6 +432,58 @@ closed, also when its Gestation was deleted first. Records are bounded in
 size; at 256 the oldest departures go first. To forget everything, delete
 the ConfigMap.
 
+## housework, ceiling, paygap and walkhome
+
+These commands of `kyvctl` talk to the API server with your credentials and
+work on any Kubernetes cluster.
+
+| Command | Reads | Without it |
+|---|---|---|
+| `housework` | Pods, namespaces, Jobs and CronJobs in all namespaces; pod metrics (`metrics.k8s.io`) | Shows requests only and says why use is missing |
+| `ceiling` | Pods and nodes; `nodes/proxy`, for `/metrics/cadvisor` of each kubelet | Names the nodes it could not read; if none could be read, exits with an error |
+| `paygap` | Pods; pod metrics | Exits with an error: without use there is no equal work to compare |
+| `walkhome` | Nodes, pods, ReplicaSets, EndpointSlices, PodDisruptionBudgets; it writes `nodes` (cordon) and `pods/eviction` | Refuses before changing anything where it can tell beforehand |
+
+`nodes/proxy` gives broad access to kubelets. Grant it to people who may
+have it anyway, not to a dashboard.
+
+**housework** counts each container once: in a system namespace first
+(`kube-system` and its kin, namespaces labelled `kyvernetria.io/self=true`,
+`--system`), then as a DaemonSet, as a CronJob, as a sidecar. A sidecar is a
+restartable init container, any container other than the one named by
+`kubectl.kubernetes.io/default-container`, or, without that annotation, one
+with the name of a well-known helper such as `istio-proxy`. Where nothing tells the containers of a pod apart, they
+count as the service's own, and the report says how many there were.
+
+**ceiling** reads cAdvisor's counters twice, `--window` apart (40 seconds
+by default). A container is reported when the kernel throttled it in at
+least `--above` percent (10) of its scheduling periods while more than 20%
+of the node's CPU was idle. On a busier node a higher limit would only move
+the queue, so such containers are counted and not listed. One window is one
+moment; repeat it at a busy hour before changing a limit.
+
+**paygap** compares containers with the same image digest whose CPU and
+memory use are within `--similar` (1.5 times) of each other. The replicas of
+one workload count as one. If their commands or arguments differ, it says
+so, because one image can do two jobs.
+
+**walkhome** differs from `kubectl drain` in what it waits for. drain waits
+for the old pods to go; walkhome waits for the new pod to be Ready on
+another node and listed as ready in every EndpointSlice Service that had the
+old one.
+
+- Pods that are not Ready go last, so that they hold nobody up.
+- An eviction refused by a PodDisruptionBudget is retried until `--timeout`
+  (10 minutes for each pod).
+- Pods of Jobs are not evicted; it waits for them to finish. Placeholder
+  pods of Gestation are evicted without waiting for a replacement.
+- It refuses to start if a pod has no controller, if `emptyDir` data would
+  be lost (allow that with `--delete-emptydir-data`), or if no other node is
+  Ready and schedulable.
+- When it stops early, by a timeout or Ctrl-C, the remaining pods stay where
+  they are and the node stays cordoned. The message names who is home, who
+  is on the way and who has not left, and how to go on or undo the cordon.
+
 ## Limits worth knowing
 
 - **Immunity is not a security boundary.** Anyone who can label a namespace
