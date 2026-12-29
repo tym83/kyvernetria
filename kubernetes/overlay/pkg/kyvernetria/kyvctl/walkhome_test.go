@@ -200,12 +200,13 @@ func TestWalkHomeStopsWhenSomeoneDoesNotArrive(t *testing.T) {
 		return p
 	}
 	w, out := v.walk(50 * time.Millisecond)
+	w.deleteLocal = true
 	err := w.run(context.Background())
 	if err == nil {
 		t.Fatalf("no error:\n%s", out)
 	}
 	for _, want := range []string{"I stopped at shop/b: no word from it after 50ms", "1 Insufficient cpu", "1 of 3 are home",
-		"Not asked to leave: shop/c.", "kyvctl walkhome node/node-1", "kyvctl uncordon node-1"} {
+		"Not asked to leave: shop/c.", "kyvctl walkhome node/node-1 --delete-emptydir-data", "kyvctl uncordon node-1"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("missing %q in:\n%v", want, err)
 		}

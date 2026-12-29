@@ -303,6 +303,9 @@ func (w *walk) stopped(p *plan, done int, pod *v1.Pod, cause error) error {
 		msg += fmt.Sprintf(" Not asked to leave: %s.", names(rest))
 	}
 	msg += fmt.Sprintf("\n%s stays cordoned. To go on from here: kyvctl walkhome node/%s", w.node, w.node)
+	if w.deleteLocal {
+		msg += " --delete-emptydir-data"
+	}
 	if !w.alreadyClosed {
 		msg += fmt.Sprintf("\nTo call it off: kyvctl uncordon %s", w.node)
 	}
