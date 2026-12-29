@@ -470,7 +470,7 @@ func (p *houseworkPage) unasked() {
 		}
 	}
 	n := p.house.unasked
-	fmt.Fprintf(p.out, "\n%s of housework %s for nothing, so the scheduler counts the work as free\nand evicts it first when memory runs short: %s.\nGive them requests from what they use.\n",
+	fmt.Fprintf(p.out, "\n%s of housework %s for nothing, so the scheduler counts the work as free:\n%s.\nWhen a node runs short of memory, the kubelet evicts pods like these before those that stay\nwithin their requests, unless they are system-critical. Give them requests from what they use.\n",
 		plural(n, "container"), verb(n, "asks", "ask"), listFew(names, 6))
 }
 
