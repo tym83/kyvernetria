@@ -22,6 +22,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -31,8 +34,14 @@ jobs:
       - name: The images of this version are not published yet
         # Their version is Kubernetes' plus a revision; a release that
         # rebuilds the same Kubernetes has to raise REV in hack/build.sh.
+        # Logged in, because a private package looks like a missing one.
         if: github.event_name == 'push'
-        run: hack/build.sh unpublished
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          docker login ghcr.io --username "${ACTOR}" --password-stdin <<< "${TOKEN}"
+          hack/build.sh unpublished
 
   images:
     needs: check
