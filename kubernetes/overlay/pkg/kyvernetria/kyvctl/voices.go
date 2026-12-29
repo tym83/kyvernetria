@@ -251,7 +251,7 @@ func renderStat(out io.Writer, s voices.Stat) {
 		line += s.Unit
 	}
 	fmt.Fprintln(out, wrap(fmt.Sprintf("%s. %s, %s.", strings.TrimSpace(line), s.Country, s.Year), ""))
-	fmt.Fprintf(out, "  %s\n", citation(s.Source))
+	fmt.Fprintln(out, wrap("  "+citation(s.Source), "  "))
 }
 
 // lifespan is "1901–1980", "born 1901" or "died 1980".
