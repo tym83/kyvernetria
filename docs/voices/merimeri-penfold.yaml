@@ -1,0 +1,40 @@
+id: merimeri-penfold
+kind: story
+person: Merimeri Penfold
+born: '1920'
+died: '2014'
+country: New Zealand
+region: Oceania
+era: 20th century
+language: Māori
+title: The mice of Te Hāpua
+text: >-
+  Merimeri Penfold grew up at Te Hāpua, in the far north of New Zealand. A teacher wanted to take her and
+  another girl, Mira, to school in Auckland. Merimeri did not want to go, but her mother told her to be
+  strong. In the city the two of them ran about like mice, looking at everything. At Queen Victoria School
+  they were taught to keep house, wash clothes and cook, which they already knew how to do. A year at a
+  coaching college followed. When Merimeri began to doubt that she would be ready for university, she wrote
+  to the University herself and asked to be let in. It agreed.
+quote: Pēnei ki te kiore! E oma ana, e tirotiro ana! He mea tauhou.
+quote_translation: We were like mice! We were running around looking at everything because everything was new to us.
+quote_license: short quotation; © Auckland University Press
+themes:
+  - education
+tone: mixed
+worldview: University was her parents' hope as well as her own.
+disputed: false
+dispute_note: null
+sources:
+  - title: "Ko te Rere o te Reo / The Decline of the Language, in Maranga Mai! Te Reo and Marae in Crisis?"
+    author: Merimeri Penfold; English translation by Raaniera and Mereana Te Whata
+    year: '2014'
+    publisher: Auckland University Press
+    url: https://cdn.auckland.ac.nz/assets/press/all-books/pdfs/2014/maranga-mai-websample.pdf
+    locator: chapter 1, pp. 12-14 (Māori) and 23-25 (English)
+  - title: Farewell to a remarkable woman
+    author: Northland Age
+    year: '2014'
+    publisher: NZ Herald
+    url: https://www.nzherald.co.nz/northland-age/news/farewell-to-a-remarkable-woman/B4OUEPFMXB36WB7ECPFE4PC2QI/
+    locator: life dates
+stats: []

@@ -1,0 +1,35 @@
+id: kalina-sarak
+kind: story
+person: Kalina Sarak
+born: null
+died: null
+country: Papua New Guinea
+region: Oceania
+era: 20th century
+language: Mauwake
+title: In the kunai grass
+text: >-
+  When American planes were bombing near Kalina Sarak's village in the Second World War, people there cooked
+  at night. If they heard a plane rumble, they quickly put the fires out with water, because they thought
+  that the glow would bring bombs. Her younger brother was killed by a bullet. One day Kalina was picking wild
+  winged beans when planes came, and she hid in the kunai grass. After they had passed, she called to
+  her husband that she was in a bad way. He asked whether she had been shot. When he heard that she was only
+  hiding, he scolded her and said that she had made him angry.
+quote: Uura feenap nain, i me inem-ikemik, amirika maa me enem-ikemik.
+quote_translation: On nights like this we did not sleep, in the daytime we did not eat.
+quote_license: CC BY 4.0
+themes:
+  - safety
+  - ordinary_day
+tone: hardship
+worldview: One can talk and talk about the war and still not finish.
+disputed: false
+dispute_note: null
+sources:
+  - title: World War 2, in A grammar of Mauwake
+    author: Kalina Sarak, edited by Saror Aduna; grammar by Liisa Berghäll
+    year: '2015'
+    publisher: Language Science Press
+    url: https://langsci-press.org/catalog/book/67
+    locator: appendix with texts, section "World War 2"
+stats: []
