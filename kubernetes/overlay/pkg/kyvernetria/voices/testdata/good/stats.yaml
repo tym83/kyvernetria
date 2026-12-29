@@ -1,0 +1,10 @@
+# Test fixtures. The people, the figures and the links are invented.
+- id: fixture-hours
+  claim: Fixture people spent this much of a fixture day on fixtures
+  value: 41.5
+  unit: "%"
+  year: 2023
+  country: Testland
+  source:
+    title: Fixture Survey
+    url: https://example.org/survey

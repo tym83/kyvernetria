@@ -1,0 +1,54 @@
+id: halide-edib
+kind: fragment
+person: Halide Edib Adıvar
+born: '1885'
+died: '1964'
+country: Turkey (Ottoman Empire)
+region: West Asia
+era: 19th century
+language: English
+title: Letters of light
+text: >-
+  A small girl rides through Istanbul at night on the shoulders of the tallest man in the crowd. Letters
+  made of lamps hang between the minarets and welcome Ramazan. In the Süleymaniye mosque she watches thousands
+  of people bow and rise together, and decades later the writer Halide Edib remembers it as beauty and
+  as faith.
+quote: It is wonderful to pray led by an imam.
+quote_license: public domain in the United States
+themes:
+  - faith
+  - ordinary_day
+tone: joy
+worldview: Prayer is beautiful when one voice carries thousands of people.
+disputed: true
+dispute_note: >-
+  Her year of birth. The Library of Congress heading and the first part of her Memoirs, headed
+  1885-1908, give 1885; the Turkish Ministry of Culture and Tourism gives 1884; Women in World
+  History gives 1883 or 1884. The collection follows the first.
+sources:
+  - title: Memoirs of Halidé Edib
+    author: Halidé Edib
+    year: '1926'
+    publisher: John Murray, London
+    url: https://archive.org/details/in.ernet.dli.2015.31708
+    locator: pp. 70-73; heading of Part I (birth year). The imprint of the scan reads 1923, but the text
+      mentions 1925 and the Open Library catalogue dates the edition to 1926
+  - title: 'Library of Congress Name Authority File: Adıvar, Halide Edib, 1885-1964'
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress
+    url: https://id.loc.gov/authorities/names/label/Ad%C4%B1var%2C%20Halide%20Edib%2C%201885-1964
+    locator: authorized heading (life dates)
+  - title: Adıvar, Halide Edip
+    author: Republic of Türkiye, Ministry of Culture and Tourism
+    year: null
+    publisher: Ministry of Culture and Tourism
+    url: https://www.ktb.gov.tr/EN-118055/adivar-halide-edip.html
+    locator: opening lines (birth year 1884)
+  - title: Adivar, Halide Edib (c. 1884-1964)
+    author: 'Women in World History: A Biographical Encyclopedia'
+    year: null
+    publisher: Encyclopedia.com
+    url: https://www.encyclopedia.com/women/dictionaries-thesauruses-pictures-and-press-releases/adivar-halide-edib-c-1884-1964
+    locator: opening entry (birth year 1883 or 1884)
+stats: []

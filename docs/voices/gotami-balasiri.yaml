@@ -1,0 +1,37 @@
+id: gotami-balasiri
+kind: fragment
+person: Gotami Balasiri (Gautami Balashri)
+born: null
+died: null
+country: India
+region: South Asia
+era: 2nd century (c. 110 in the Indoskript database)
+language: Prakrit
+title: The king's mother gives a cave
+text: >-
+  An inscription in a cave near Nasik names the giver: the great queen Gotami Balasiri, who presents the cave
+  to a community of monks. It speaks of her in the third person, and most of it praises her son, the king.
+  Among his merits it mentions that he obeyed his mother without fail.
+quote: delighting in truth, charity, patience and respect for life
+quote_license: public domain (translation by Émile Senart, 1905-06)
+themes:
+  - faith
+  - motherhood
+tone: ordinary
+worldview: The inscription honours her for truth, charity, patience and respect for life.
+disputed: false
+dispute_note: null
+sources:
+  - title: The Inscriptions in the Caves at Nasik, No. 2
+    author: Émile Senart
+    year: 1905-06
+    publisher: Epigraphia Indica, vol. VIII; Internet Archive
+    url: https://archive.org/details/mpl.411.754.epi.8.212
+    locator: pp. 60-62, translation
+  - title: Nāsik inscription of Siri Puḷumāyi
+    author: Indoskript
+    year: null
+    publisher: University of Würzburg
+    url: https://www.indoskript.phil.uni-wuerzburg.de/manuscripts/details/103
+    locator: whole record (date and donor)
+stats: []

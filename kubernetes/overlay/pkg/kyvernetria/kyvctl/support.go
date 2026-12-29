@@ -47,7 +47,7 @@ func day(s string) time.Time {
 }
 
 // upstreamLifecycles comes from https://kubernetes.io/releases/patch-releases/
-// and https://kubernetes.io/releases/ (retrieved 2026-10-04). Add each new
+// and https://kubernetes.io/releases/ (retrieved 2026-12-29). Add each new
 // minor when a release starts building it.
 var upstreamLifecycles = map[uint]lifecycle{
 	32: {eol: day("2026-02-28")},
@@ -56,6 +56,7 @@ var upstreamLifecycles = map[uint]lifecycle{
 	35: {maintenance: day("2026-12-28"), eol: day("2027-02-28")},
 	36: {maintenance: day("2027-04-28"), eol: day("2027-06-28")},
 	37: {maintenance: day("2027-08-28"), eol: day("2027-10-28")},
+	38: {maintenance: day("2027-12-28"), eol: day("2028-02-28")},
 }
 
 // Stage is where a minor is in its support window.

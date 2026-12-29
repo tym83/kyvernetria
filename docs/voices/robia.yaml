@@ -1,0 +1,37 @@
+id: robia
+kind: fragment
+person: Robia
+born: null
+died: null
+country: Uzbekistan
+region: Central Asia
+era: 20th century
+language: Not stated (published in English)
+title: Three fathers and three mothers
+text: >-
+  Robia grew up with her grandmother. When she lost her new galoshes at play, her stepfather promised her
+  another pair. A girl told her that he was not her father. Robia answered that she had three fathers and
+  three mothers, counted them for the surprised children, and went home feeling proud. Her grandmother said
+  that she was right.
+quote: I’ve got three fathers and three mothers.
+quote_license: CC BY 4.0 (as stated by the SSOAR repository)
+themes:
+  - ordinary_day
+tone: joy
+worldview: Grandparents, parents and step-parents all count as fathers and mothers.
+disputed: false
+dispute_note: null
+sources:
+  - title: "To Look at Life through Women's Eyes: Women's Oral Histories from the Former Soviet Union"
+    author: Andrea Pető (ed.); interview by Marfua Tocktahodjaeva, Dona Abdrazakova and Almaz Kadyrova
+    year: '2002'
+    publisher: Open Society Institute, Network Women's Program
+    url: https://www.opensocietyfoundations.org/uploads/a5356dd2-53a1-4b28-82f9-8a6021d5068a/OHBooklet.pdf
+    locator: pp. 21-22
+  - title: "To Look at Life through Women's Eyes (repository record)"
+    author: Andrea Pető (ed.)
+    year: '2002'
+    publisher: SSOAR, Social Science Open Access Repository
+    url: https://www.ssoar.info/ssoar/handle/document/72017
+    locator: licence
+stats: []

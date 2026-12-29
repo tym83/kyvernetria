@@ -254,7 +254,7 @@ func TestRejections(t *testing.T) {
 }
 
 func TestMosaic(t *testing.T) {
-	alleles, minors := Alleles([]string{"v1.37.0-kyvernetria.0", "v1.36.4-kyvernetria.0", ""})
+	alleles, minors := Alleles([]string{"v1.38.0-kyvernetria.0", "v1.37.4-kyvernetria.0", ""})
 	if minors != 2 || alleles[0] != "Xm" || alleles[1] != "Xp" || alleles[2] != "?" {
 		t.Errorf("allele detection wrong: %v %d", alleles, minors)
 	}
@@ -264,18 +264,18 @@ func TestMosaic(t *testing.T) {
 	}
 	var out bytes.Buffer
 	renderMosaic(&out, []cell{
-		{node: "cp-1", version: "v1.37.0-kyvernetria.0"},
-		{node: "cp-2", version: "v1.36.4-kyvernetria.0", restarts: 5},
-		{node: "cp-3", version: "v1.37.0-kyvernetria.0", emulated: "1.36"},
+		{node: "cp-1", version: "v1.38.0-kyvernetria.0"},
+		{node: "cp-2", version: "v1.37.4-kyvernetria.0", restarts: 5},
+		{node: "cp-3", version: "v1.38.0-kyvernetria.0", emulated: "1.37"},
 	})
 	if !strings.Contains(out.String(), "Mosaic: 2 Xm, 1 Xp") || !strings.Contains(out.String(), "5 restarts") ||
-		!strings.Contains(out.String(), "emulating 1.36") {
+		!strings.Contains(out.String(), "emulating 1.37") {
 		t.Errorf("unexpected mosaic output:\n%s", out.String())
 	}
 	out.Reset()
 	renderMosaic(&out, []cell{
-		{node: "cp-1", version: "v1.37.0-kyvernetria.0"},
-		{node: "cp-2", version: "v1.37.0-kyvernetria.0"},
+		{node: "cp-1", version: "v1.38.0-kyvernetria.0"},
+		{node: "cp-2", version: "v1.38.0-kyvernetria.0"},
 		{node: "cp-3", note: "not answering"},
 	})
 	if !strings.Contains(out.String(), "1 of 3 nodes aren't answering") || strings.Contains(out.String(), "same minor") {
@@ -285,8 +285,8 @@ func TestMosaic(t *testing.T) {
 	// because kyvctl itself is newer.
 	out.Reset()
 	renderMosaic(&out, []cell{
-		{node: "cp-1", version: "v1.36.4-kyvernetria.0"},
-		{node: "cp-2", version: "v1.36.4-kyvernetria.0"},
+		{node: "cp-1", version: "v1.37.4-kyvernetria.0"},
+		{node: "cp-2", version: "v1.37.4-kyvernetria.0"},
 	})
 	if strings.Contains(out.String(), "Xm") || strings.Contains(out.String(), "Xp") ||
 		!strings.Contains(out.String(), "can't tell which allele it is (only one minor answers)") {
@@ -299,12 +299,12 @@ func TestMosaicFromNodeChoices(t *testing.T) {
 	// when a node does not answer or both builds report one minor.
 	var out bytes.Buffer
 	renderMosaic(&out, []cell{
-		{node: "cp-1", chosen: "Xm", version: "v1.37.2-kyvernetria.0", emulated: "1.36"},
+		{node: "cp-1", chosen: "Xm", version: "v1.38.0-kyvernetria.0", emulated: "1.37"},
 		{node: "cp-2", chosen: "Xp", note: "not answering"},
-		{node: "cp-3", chosen: "Xp", version: "v1.36.6-kyvernetria.0"},
+		{node: "cp-3", chosen: "Xp", version: "v1.37.4-kyvernetria.0"},
 	})
 	if !strings.Contains(out.String(), "Mosaic: 1 Xm, 2 Xp, as each node chose at first boot") ||
-		!strings.Contains(out.String(), "emulating 1.36") || !strings.Contains(out.String(), "not answering") {
+		!strings.Contains(out.String(), "emulating 1.37") || !strings.Contains(out.String(), "not answering") {
 		t.Errorf("unexpected mosaic output:\n%s", out.String())
 	}
 	out.Reset()

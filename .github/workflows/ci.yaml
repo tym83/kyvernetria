@@ -41,7 +41,7 @@ jobs:
         # edge changes under it.
         run: |
           curl -fsSL https://raw.githubusercontent.com/kuberoot-dev/kuberoot/main/distros/edge/profile.yaml -o "${RUNNER_TEMP}/edge.yaml"
-          python3 distro/kuberoot/kyvernetria/profile.py "${RUNNER_TEMP}/edge.yaml" 1.36 > "${RUNNER_TEMP}/kyvernetria.yaml"
+          python3 distro/kuberoot/kyvernetria/profile.py "${RUNNER_TEMP}/edge.yaml" 1.37 > "${RUNNER_TEMP}/kyvernetria.yaml"
           grep -q 'program: /usr/bin/kube-apiserver.Xm' "${RUNNER_TEMP}/kyvernetria.yaml"
       - name: Alert rules
         env:
@@ -53,22 +53,28 @@ jobs:
 
   kubernetes:
     # Every supported allele must take the patch series and pass both the
-    # Kyvernetria tests and the upstream tests of every package we touch.
+    # Kyvernetria tests (the rules of docs/voices among them) and the
+    # upstream tests of every package we touch.
     strategy:
       fail-fast: false
       matrix:
-        tag: [v1.37.2, v1.36.6]
+        tag: [v1.38.0, v1.37.4]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Fetch Kubernetes ${{ matrix.tag }}
         run: git clone --quiet --depth 1 --branch ${{ matrix.tag }} https://github.com/kubernetes/kubernetes.git _work/k8s
+      - name: The Go release to build it with
+        id: go
+        run: |
+          source hack/lib.sh
+          echo "version=$(go_version _work/k8s)" >> "${GITHUB_OUTPUT}"
       # No build cache: a Kubernetes cache is several GB per minor, and
       # restoring and saving it costs more than it saves.
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version-file: _work/k8s/.go-version
+          go-version: ${{ steps.go.outputs.version }}
           cache: false
       - name: Apply Kyvernetria
         run: |

@@ -42,9 +42,9 @@ jobs:
       matrix:
         include:
           - allele: Xm
-            version: v1.37.
+            version: v1.38.
           - allele: Xp
-            version: v1.36.
+            version: v1.37.
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

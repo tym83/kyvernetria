@@ -1,0 +1,13 @@
+id: bea-fixture
+kind: fragment
+person: Bea Fixture
+country: Otherland
+title: A short one
+text: Bea Fixture also exists only in this test.
+themes: [pay_gap]
+tone: joy
+disputed: true
+dispute_note: Nobody agrees on whether fixtures speak.
+sources:
+  - title: Notes on Fixtures
+    publisher: Test Press

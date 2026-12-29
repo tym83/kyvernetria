@@ -1,0 +1,53 @@
+id: sojourner-truth
+kind: story
+person: Sojourner Truth (Isabella Van Wagener)
+born: c. 1797
+died: '1883'
+country: United States
+region: North America
+era: 19th century
+language: English
+title: A mother goes to court
+text: >-
+  Isabella had been enslaved in Ulster County, New York. When she learned that her five-year-old son
+  Peter had been sold away to Alabama, which state law forbade, she set out on foot to her former
+  mistress, who mocked her. She had no money, but she was certain that God would help. Quakers gave
+  her a bed for the night and took her to Kingston, where she laid her complaint before the grand
+  jury. She refused to wait months for the next court session: she wanted her son, not compensation.
+  The boy was brought back from the South, and the court ordered that he be delivered into his
+  mother's hands. Before the judge the boy had wept and denied that she was his mother. She later
+  took the name Sojourner Truth and spoke in public against slavery and for women's rights.
+quote: I'll have my child again.
+quote_license: public domain
+themes:
+  - motherhood
+  - faith
+tone: mixed
+worldview: God is on the side of a mother who asks, and the law can be made to keep its own word.
+disputed: true
+dispute_note: >-
+  The words "Ain't I a woman?", for which she is best known, are not quoted here because the record of
+  her 1851 speech in Akron is contested. Marius Robinson's report, printed within weeks in the Anti-Slavery
+  Bugle, does not contain the phrase, and the historian Nell Irvin Painter considers it the more reliable
+  one. It appears in the version that Frances Gage, who chaired the convention, published in 1863; that
+  version was included in the Narrative by 1875, and there is no evidence that Truth contested it.
+sources:
+  - title: Narrative of Sojourner Truth
+    author: Sojourner Truth; written down by Olive Gilbert
+    year: '1850'
+    publisher: Project Gutenberg eBook 1674
+    url: https://www.gutenberg.org/ebooks/1674
+    locator: Illegal Sale of Her Son; It Is Often Darkest Just Before Dawn
+  - title: 'Sojourner Truth: Ain''t I A Woman?'
+    author: U.S. National Park Service
+    year: null
+    publisher: National Park Service
+    url: https://www.nps.gov/articles/sojourner-truth.htm
+    locator: life dates and biography
+  - title: Sojourner Truth's Most Famous Speech
+    author: Arlene Balkansky
+    year: '2021'
+    publisher: Library of Congress, Headlines & Heroes
+    url: https://blogs.loc.gov/headlinesandheroes/2021/04/sojourner-truths-most-famous-speech/
+    locator: whole post (the two versions of the 1851 speech)
+stats: []

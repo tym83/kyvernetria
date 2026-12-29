@@ -7,28 +7,44 @@
 #   hack/build.sh all        # both
 #   hack/build.sh release    # binaries + images for plain VMs (deploy/vms)
 #
+# What .github/workflows/release.yaml publishes, after the steps above:
+#
+#   hack/build.sh cli        # kyvctl for every platform in CLI_PLATFORMS
+#   hack/build.sh archives   # the release and kyvctl as archives in _output/dist
+#   hack/build.sh push       # this ARCH's images to REGISTRY, tagged <version>-<arch>
+#   hack/build.sh index      # <version> for all of ARCHES, from the pushed images
+#   hack/build.sh unpublished  # fails if REGISTRY already has this version
+#
 # Environment:
-#   XM, XP     upstream tags of the two alleles   (default v1.37.2, v1.36.6)
+#   XM, XP     upstream tags of the two alleles   (default v1.38.0, v1.37.4)
 #   REV        Kyvernetria revision                (default 0)
 #   ARCH       target architecture                 (default: go env GOARCH)
 #   WORK       scratch directory for the trees     (default: _work)
 #   REGISTRY   repository of the release images    (default ghcr.io/tym83/kyvernetria)
+#   RELEASE    Kyvernetria release, in archive names  (default: git describe)
 #
 # Trees under WORK are scratch: they are reset to a clean upstream checkout
 # whenever the overlay or the patch series changed (hack/apply.sh --reset).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-XM="${XM:-v1.37.2}"
-XP="${XP:-v1.36.6}"
+# shellcheck source=hack/lib.sh
+source "${root}/hack/lib.sh"
+XM="${XM:-v1.38.0}"
+XP="${XP:-v1.37.4}"
 REV="${REV:-0}"
 ARCH="${ARCH:-$(go env GOARCH)}"
 WORK="${WORK:-${root}/_work}"
 REGISTRY="${REGISTRY:-ghcr.io/tym83/kyvernetria}"
 OUT="${root}/_output"
+RELEASE="${RELEASE:-$(git -C "${root}" describe --tags --always 2>/dev/null || echo dev)}"
+ARCHES="${ARCHES:-amd64 arm64}"
+CLI_PLATFORMS="${CLI_PLATFORMS-linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64}"
+SOURCE="https://github.com/tym83/kyvernetria"
+COMPONENTS="kube-apiserver kube-controller-manager kube-scheduler kube-proxy"
 VERSION="${XM}-kyvernetria.${REV}"   # what the cluster reports
 XP_VERSION="${XP}-kyvernetria.${REV}"
-XP_MINOR="${XP#v}"; XP_MINOR="${XP_MINOR%.*}"   # v1.36.6 -> 1.36
+XP_MINOR="${XP#v}"; XP_MINOR="${XP_MINOR%.*}"   # v1.37.4 -> 1.37
 NODE_IMAGE="${NODE_IMAGE:-kyvernetria/node:${VERSION}}"
 CRANE_VERSION="v0.22.1"
 TAGS="selinux,notest,grpcnotrace"   # what upstream release builds use
@@ -39,10 +55,10 @@ log() { printf '\n==> %s\n' "$*"; }
 # upstream image, so a moved tag cannot change what we build on.
 pinned_digest() {
   case "$1" in
-    registry.k8s.io/kube-apiserver:v1.37.2) echo sha256:3e563afb5cb5b72a10bac7012698dd09f5a42bde7d22de8d7d3c12e654df86b4 ;;
-    registry.k8s.io/kube-controller-manager:v1.37.2) echo sha256:28e62daf706ed815a8bd1dd27b03294ba09421b2e1674e9a83bbac38e24ceb0c ;;
-    registry.k8s.io/kube-scheduler:v1.37.2) echo sha256:028c847fc321b8a7f9787f7b1c0840f832d6b68439be2e5c09279ffb14203d6b ;;
-    registry.k8s.io/kube-proxy:v1.36.6) echo sha256:70871b645aecbca013bfb8254ce29f49143822054b743b78485db1f5f0d5de2c ;;
+    registry.k8s.io/kube-apiserver:v1.38.0) echo sha256:4939fc987833b4e0d2fd6b77252045271a5f119a47bd29d5d0021d6073e4fb6e ;;
+    registry.k8s.io/kube-controller-manager:v1.38.0) echo sha256:629cc70de3627e001248ac0d6743381d34ac301877d910e1cd2a80b518bd1847 ;;
+    registry.k8s.io/kube-scheduler:v1.38.0) echo sha256:67955215c91b7dd24263ad16bdf42c49df3920fd6985a0b7547ce125cc2e98d3 ;;
+    registry.k8s.io/kube-proxy:v1.37.4) echo sha256:17f827b6639526fe989761cc7604025506189ed31cd16c9400c711cdf6bdce7f ;;
     registry.k8s.io/pause:3.10.2) echo sha256:f548e0e8e3dc1896ca956272154dde3314e8cc4fde0a57577ee9fa1c63f5baf4 ;;
   esac
 }
@@ -73,7 +89,7 @@ compile() { # tag version platform targets...
   local minor="${version#v1.}"; minor="${minor%%.*}"
   local commit state toolchain
   commit="$(git -C "${tree}" rev-parse HEAD)"
-  toolchain="go$(cat "${tree}/.go-version")"
+  toolchain="go$(go_version "${tree}")"
   # The tree is never upstream's clean commit. "kyvernetria" says it is that
   # commit plus exactly this overlay and patch series; anything else is dirty.
   state=dirty
@@ -138,7 +154,7 @@ ensure_crane() {
 # is involved, so any host can build images for any architecture.
 layer_image() { # base tag out dir-with-usr labels...
   local base="$1" tag="$2" out="$3" dir="$4"; shift 4
-  local labels=()
+  local labels=(--label "org.opencontainers.image.source=${SOURCE}")
   for l in "$@"; do labels+=(--label "${l}"); done
   # Files in the layer belong to root. GNU tar (Linux) and bsdtar (macOS)
   # spell that differently.
@@ -148,7 +164,7 @@ layer_image() { # base tag out dir-with-usr labels...
   fi
   tar "${owner[@]}" --numeric-owner -C "${dir}" -cf "${dir}.layer.tar" usr
   "${CRANE}" mutate --platform "linux/${ARCH}" "$(base_ref "${base}")" --append "${dir}.layer.tar" \
-    ${labels[@]+"${labels[@]}"} -t "${tag}" -o "${out}" >/dev/null
+    "${labels[@]}" -t "${tag}" -o "${out}" >/dev/null
 }
 
 # component_images saves the control-plane images (both alleles behind
@@ -192,7 +208,7 @@ release() {
     --label "io.kyvernetria.upstream=registry.k8s.io/pause:${pause}" \
     -t "${REGISTRY}/pause:${pause}" -o "${rel}/images/pause.tar" >/dev/null
   cp "${bin}/kubelet" "${bin}/kubeadm" "${bin}/kubectl" "${bin}/kyvctl" "${rel}/bin/"
-  cp "${root}/deploy/vms/install-kyvernetria.sh" "${root}/deploy/vms/kubeadm.yaml" "${rel}/"
+  cp "${root}/deploy/vms/prepare-node.sh" "${root}/deploy/vms/install-kyvernetria.sh" "${root}/deploy/vms/kubeadm.yaml" "${rel}/"
   log "release in ${rel}"
 }
 
@@ -215,9 +231,106 @@ images() {
   kind build node-image --type file --arch "${ARCH}" --image "${NODE_IMAGE}-base" "${WORK}/kubernetes-server-linux-${ARCH}.tar.gz"
   mkdir -p "${ctx}/node"
   cp "${bin}/kyvctl" "${ctx}/node/"
-  printf 'FROM %s\nCOPY kyvctl /usr/local/bin/kyvctl\n' "${NODE_IMAGE}-base" > "${ctx}/node/Dockerfile"
+  printf 'FROM %s\nLABEL org.opencontainers.image.source=%s\nCOPY kyvctl /usr/local/bin/kyvctl\n' "${NODE_IMAGE}-base" "${SOURCE}" > "${ctx}/node/Dockerfile"
   docker build --quiet -t "${NODE_IMAGE}" "${ctx}/node" >/dev/null
   log "node image ${NODE_IMAGE} ready: kind create cluster --config deploy/kind/mosaic.yaml --image ${NODE_IMAGE}"
+}
+
+# cli builds kyvctl alone, for the machines people sit at.
+cli() {
+  local platform exe
+  mkdir -p "${WORK}"
+  fetch_and_patch "${XM}"
+  for platform in ${CLI_PLATFORMS}; do
+    exe=kyvctl
+    [ "${platform%/*}" != windows ] || exe=kyvctl.exe
+    compile "${XM}" "${VERSION}" "${platform}" cmd/kyvctl
+    mkdir -p "${OUT}/${platform/\//-}"
+    cp "${WORK}/${XM}/_output/local/bin/${platform}/kyvctl" "${OUT}/${platform/\//-}/${exe}"
+  done
+}
+
+# archives packs whatever is built: the release for ARCH, and kyvctl for
+# each of CLI_PLATFORMS.
+archives() {
+  local dist="${OUT}/dist" stage="${WORK}/stage" name platform exe packed=0
+  mkdir -p "${dist}"
+  if [ -d "${OUT}/release-${ARCH}" ]; then
+    name="kyvernetria-${RELEASE}-linux-${ARCH}"
+    rm -rf "${stage}"
+    mkdir -p "${stage}"
+    cp -R "${OUT}/release-${ARCH}" "${stage}/${name}"
+    cp "${root}/LICENSE" "${root}/NOTICE" "${stage}/${name}/"
+    tar -C "${stage}" -czf "${dist}/${name}.tar.gz" "${name}"
+    packed=$((packed + 1))
+  fi
+  for platform in ${CLI_PLATFORMS}; do
+    exe=kyvctl
+    [ "${platform%/*}" != windows ] || exe=kyvctl.exe
+    [ -f "${OUT}/${platform/\//-}/${exe}" ] || continue
+    name="kyvctl-${RELEASE}-${platform/\//-}"
+    tar -czf "${dist}/${name}.tar.gz" -C "${OUT}/${platform/\//-}" "${exe}" -C "${root}" LICENSE NOTICE
+    packed=$((packed + 1))
+  done
+  [ "${packed}" -gt 0 ] || { echo "nothing is built yet; see $0" >&2; exit 1; }
+  log "${packed} archives in ${dist}"
+}
+
+# push publishes one architecture's images: the release's, and the kind node
+# image if it is built. Users get them through the tags index makes.
+push() {
+  local rel="${OUT}/release-${ARCH}" archive ref
+  ensure_crane
+  for archive in "${rel}"/images/*.tar; do
+    [ -e "${archive}" ] || { echo "no images in ${rel}; run $0 release first" >&2; exit 1; }
+    ref="$(tar -xOf "${archive}" manifest.json | grep -oE '"RepoTags":\["[^"]+"' | cut -d'"' -f4)"
+    log "pushing ${ref}-${ARCH}"
+    "${CRANE}" push "${archive}" "${ref}-${ARCH}"
+  done
+  if docker image inspect "${NODE_IMAGE}" >/dev/null 2>&1; then
+    log "pushing ${REGISTRY}/node:${VERSION}-${ARCH}"
+    docker tag "${NODE_IMAGE}" "${REGISTRY}/node:${VERSION}-${ARCH}"
+    docker push --quiet "${REGISTRY}/node:${VERSION}-${ARCH}"
+  fi
+}
+
+# published_refs lists the multi-architecture tags of this version.
+published_refs() {
+  local c pause
+  for c in ${COMPONENTS} node; do
+    echo "${REGISTRY}/${c}:${VERSION}"
+  done
+  pause="$(curl -fsSL "https://raw.githubusercontent.com/kubernetes/kubernetes/${XM}/cmd/kubeadm/app/constants/constants.go" |
+    sed -n 's/^[[:space:]]*PauseVersion = "\(.*\)"/\1/p')"
+  echo "${REGISTRY}/pause:${pause}"
+}
+
+index() {
+  local ref refs arch manifests
+  ensure_crane
+  refs="$(published_refs)"
+  for ref in ${refs}; do
+    manifests=()
+    for arch in ${ARCHES}; do
+      manifests+=(--manifest "${ref}-${arch}")
+    done
+    log "${ref} for ${ARCHES}"
+    "${CRANE}" index append "${manifests[@]}" --tag "${ref}"
+  done
+}
+
+# unpublished keeps a release from replacing images that clusters already
+# run. pause is upstream's and stays the same between versions.
+unpublished() {
+  local c
+  ensure_crane
+  for c in ${COMPONENTS} node; do
+    if "${CRANE}" digest "${REGISTRY}/${c}:${VERSION}" >/dev/null 2>&1; then
+      echo "${REGISTRY}/${c}:${VERSION} is already published; raise REV in $0 for a new build of the same Kubernetes" >&2
+      exit 1
+    fi
+  done
+  log "${VERSION} is not published yet"
 }
 
 case "${1:-all}" in
@@ -225,5 +338,10 @@ case "${1:-all}" in
   images) images ;;
   release) release ;;
   all) binaries; images ;;
-  *) echo "usage: $0 [binaries|images|release|all]" >&2; exit 2 ;;
+  cli) cli ;;
+  archives) archives ;;
+  push) push ;;
+  index) index ;;
+  unpublished) unpublished ;;
+  *) echo "usage: $0 [binaries|images|release|all|cli|archives|push|index|unpublished]" >&2; exit 2 ;;
 esac

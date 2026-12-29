@@ -1,0 +1,46 @@
+id: malala-yousafzai
+kind: story
+person: Malala Yousafzai
+born: '1997'
+died: null
+country: Pakistan
+region: South Asia
+era: 21st century
+language: English
+title: Equations in henna
+text: >-
+  In the Swat valley, Malala Yousafzai and her friends decorated their hands with henna for special occasions,
+  but instead of flowers they drew formulas and equations. They loved their neat school uniforms and wanted
+  to make their parents proud. She was ten when the valley changed: more than four hundred schools were
+  destroyed and girls were forbidden to study. She decided to speak up and reminded the attackers that
+  the first word of the Quran means "read". In 2012 a gunman attacked her and her friends on their school
+  bus. They survived, and she went on speaking. In 2014, aged seventeen, she received the Nobel Peace
+  Prize and told the audience that some people now called her a Nobel laureate, while her brothers still
+  called her their annoying, bossy sister.
+quote: I tell my story, not because it is unique, but because it is not.
+quote_license: short quotation; © The Nobel Foundation 2014
+themes:
+  - education
+  - safety
+  - faith
+  - friendship
+tone: mixed
+worldview: Education is one of the blessings of life and one of its necessities, and she speaks for many
+  girls.
+disputed: false
+dispute_note: null
+sources:
+  - title: Nobel Lecture, Oslo, 10 December 2014
+    author: Malala Yousafzai
+    year: '2014'
+    publisher: The Nobel Foundation
+    url: https://www.nobelprize.org/prizes/peace/2014/yousafzai/lecture/
+    locator: first half of the lecture
+  - title: 'Malala Yousafzai: Facts'
+    author: The Nobel Foundation
+    year: null
+    publisher: NobelPrize.org
+    url: https://www.nobelprize.org/prizes/peace/2014/yousafzai/facts/
+    locator: life dates and biography
+stats:
+  - literacy-pakistan-2025

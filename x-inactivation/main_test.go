@@ -79,7 +79,7 @@ func newNode(t *testing.T, component, allele string, script map[string]string) *
 		}
 	}
 	minor := filepath.Join(t.TempDir(), "xp-minor")
-	if err := os.WriteFile(minor, []byte("1.36\n"), 0o644); err != nil {
+	if err := os.WriteFile(minor, []byte("1.37\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	n.env = append(os.Environ(),
@@ -119,11 +119,11 @@ func TestWrapperExecsExpressedAllele(t *testing.T) {
 func TestXmApiserverEmulatesXp(t *testing.T) {
 	n := newNode(t, Mosaic, Xm, nil)
 	out, code := n.run(t, Mosaic, "--secure-port=6443")
-	if code != 0 || !strings.Contains(out, "allele Xm args --secure-port=6443 --emulated-version=1.36\n") {
+	if code != 0 || !strings.Contains(out, "allele Xm args --secure-port=6443 --emulated-version=1.37\n") {
 		t.Errorf("Xm apiserver does not emulate the Xp minor (exit %d):\n%s", code, out)
 	}
-	out, _ = n.run(t, Mosaic, "--emulated-version=1.37")
-	if !strings.Contains(out, "allele Xm args --emulated-version=1.37\n") {
+	out, _ = n.run(t, Mosaic, "--emulated-version=1.38")
+	if !strings.Contains(out, "allele Xm args --emulated-version=1.38\n") {
 		t.Errorf("an explicit --emulated-version was not respected:\n%s", out)
 	}
 	n.env = append(n.env, "KYVERNETRIA_XP_MINOR_FILE=/nonexistent")

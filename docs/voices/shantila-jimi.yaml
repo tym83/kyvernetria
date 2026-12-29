@@ -1,0 +1,34 @@
+id: shantila-jimi
+kind: story
+person: Shantila Jimi
+born: null
+died: null
+country: Nepal
+region: South Asia
+era: 20th-21st century
+language: Yakkha (quoted in the published English translation)
+title: The owl and I
+text: >-
+  When Shantila Jimi was little, she went to the field with her mother and elder sister, and her mother sent
+  her to the stream for cold water. She went happily, drumming on the pot. On the way she stopped to eat figs,
+  and something black and smelly dropped on her hand. Above her sat an owl. She climbed the tree in anger,
+  found a nest with two eggs and put her hand in. The owl pecked her head, the branch cracked, and she
+  hung there by her clothes, bleeding, until her mother and sister found her and got her down. They scolded her,
+  and she bawled. Of course they loved her, she writes. Even now an owl's call gives her a strange feeling.
+quote: It feels like it is still pecking me on the head.
+quote_license: CC BY 4.0
+themes:
+  - ordinary_day
+  - love
+tone: mixed
+worldview: A mother and a sister can scold her and still love her.
+disputed: false
+dispute_note: null
+sources:
+  - title: The owl and I, in A grammar of Yakkha
+    author: Shantila Jimi; grammar and translation by Diana Schackow
+    year: '2015'
+    publisher: Language Science Press
+    url: https://langsci-press.org/catalog/book/66
+    locator: appendix A, "The owl and I"
+stats: []

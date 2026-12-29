@@ -1,0 +1,44 @@
+id: mary-seacole
+kind: story
+person: Mary Seacole
+born: '1805'
+died: '1881'
+country: Jamaica
+region: Latin America and the Caribbean
+era: 19th century
+language: English
+title: To Crimea at her own cost
+text: >-
+  Mary Seacole of Kingston had treated cholera in Panama and wanted to nurse British soldiers in the
+  Crimean War. In London she applied to the War Office, the Quartermaster-General's department, the
+  Medical Department, the recruiters of Florence Nightingale's nurses and the Crimean Fund, and all
+  of them turned her down. One winter evening she stood crying in the street and asked herself
+  whether she had been refused because of the colour of her skin. She prayed aloud, slept well, and
+  decided to go without anyone's permission. She had cards printed announcing a "British Hotel" with
+  a table and comfortable quarters for sick and convalescent officers, and spent much of her limited
+  money on medicines. The hotel, opened with her partner Mr Day, was built near the camp, and
+  officers used to say that Mother Seacole's stocked everything from an anchor to a needle.
+quote: Let what might happen, to the Crimea I would go.
+quote_license: public domain
+themes:
+  - work
+  - health
+  - faith
+tone: mixed
+worldview: She knows what she is good at, and if no one opens the door she finds her own way in.
+disputed: false
+dispute_note: null
+sources:
+  - title: Wonderful Adventures of Mrs. Seacole in Many Lands
+    author: Mary Seacole
+    year: '1857'
+    publisher: Project Gutenberg eBook 23031
+    url: https://www.gutenberg.org/ebooks/23031
+    locator: Chapter IV (cholera); Chapter VIII (London); Chapter XII (the British Hotel)
+  - title: 'Library of Congress Name Authority File: Seacole, Mary, 1805-1881'
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress
+    url: https://id.loc.gov/authorities/names/label/Seacole%2C%20Mary%2C%201805-1881
+    locator: authorized heading (life dates)
+stats: []

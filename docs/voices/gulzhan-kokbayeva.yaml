@@ -1,0 +1,34 @@
+id: gulzhan-kokbayeva
+kind: fragment
+person: Gulzhan Kokbayeva
+born: null
+died: null
+country: Kazakhstan
+region: Central Asia
+era: 21st century
+language: English
+title: Boots in the Almaty metro
+text: >-
+  At 27, Gulzhan Kokbayeva was the only woman engineer on the Almaty metro. Her uniform was too
+  large, her boots heavy, and the tunnels cold in winter and hot in summer. Her colleagues were
+  friendly, although at times they did not take her answers seriously because they thought her too
+  young and inexperienced. She learned to assess a situation calmly.
+quote: my calculations were right
+quote_license: short quotation; © UN Women
+themes:
+  - work
+  - glass_ceiling
+  - ordinary_day
+tone: ordinary
+worldview: She wants to prove that she can work better than the men, and has learned to assess a
+  situation calmly.
+disputed: false
+dispute_note: null
+sources:
+  - title: Breaking new ground, she rides ahead
+    author: UN Women Europe and Central Asia
+    year: '2014'
+    publisher: UN Women
+    url: https://eca.unwomen.org/en/news/stories/2014/08/woa-kazakhstan-gulzhan-kokbayeva
+    locator: whole interview
+stats: []

@@ -1,0 +1,41 @@
+id: lamassi
+kind: story
+person: Lamassī
+born: null
+died: null
+country: Assyria (present-day Iraq)
+region: West Asia
+era: 19th century BC
+language: Akkadian (Old Assyrian)
+title: Who is this man criticizing my textiles?
+text: >-
+  Lamassī makes textiles in Assur and sends them by caravan to her husband Pūšu-kēn in Anatolia. He keeps writing
+  that they are not good. Who is the man in his house, she asks, who finds fault with them? In another letter
+  she explains why some textiles have not come: she had to clothe the children and the people of the household.
+  A man has also placed his wall against theirs, and Pūšu-kēn must speak to him. The beer bread is made, she
+  adds, and the little girl has quite grown up, so he should set out and come home.
+quote: Who is this man who lives in your house and who is criticizing the textiles when they get to him?
+quote_license: short quotation from the translation by Cécile Michel, copyright 2020 Cécile Michel; the Akkadian
+  original is in the public domain
+themes:
+  - work
+  - unpaid_work
+  - motherhood
+tone: mixed
+worldview: She tries her best to make and send textiles, and she answers criticism of them.
+disputed: false
+dispute_note: null
+sources:
+  - title: 'Women of Assur and Kanesh: Texts from the Archives of Assyrian Merchants'
+    author: Cécile Michel
+    year: '2020'
+    publisher: SBL Press; PDF on the publisher's site
+    url: https://www.sbl-site.org/wp-content/uploads/2024/12/9780884144557.pdf
+    locator: no. 165 (BIN 6, 11), lines 7-20; no. 166 (CCT 3, 20), lines 14-40; pp. 268-270
+  - title: Assyrian Women of Letters
+    author: Archaeology Magazine
+    year: '2023'
+    publisher: Archaeological Institute of America
+    url: https://archaeology.org/issues/november-december-2023/features/assyrian-women-of-letters/
+    locator: paragraph on Lamassi and Pushu-ken; date of the Kanesh tablets
+stats: []

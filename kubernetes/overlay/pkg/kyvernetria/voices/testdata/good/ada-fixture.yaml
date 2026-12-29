@@ -1,0 +1,27 @@
+id: ada-fixture
+kind: story
+person: Ada Fixture
+born: 1901
+died: "c. 1980"
+country: Testland
+region: Test Region
+era: 20th century
+language: en
+title: A fixture speaks
+text: >
+  Ada Fixture exists only in this test. She keeps the parser honest, and
+  this paragraph is long enough to have to be wrapped when it is printed.
+quote: I am a fixture.
+quote_license: public domain
+themes: [unpaid_work, safety]
+tone: ordinary
+worldview: secular
+sources:
+  - title: My Life as a Fixture
+    author: Fixture, Ada
+    year: 1950
+    publisher: Test Press
+    url: https://example.org/ada
+    locator: 12
+stats:
+  - id: fixture-hours

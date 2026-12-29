@@ -1,0 +1,49 @@
+id: mary-somerville
+kind: story
+person: Mary Somerville
+born: '1780'
+died: '1872'
+country: Scotland
+region: Europe
+era: 19th century
+language: English
+title: Algebra at ninety-one
+text: >-
+  As a girl in Burntisland, Mary Somerville was leafing through a fashion magazine when she noticed
+  strange lines of X's and Y's in a puzzle. An acquaintance could say only that people called it
+  algebra. A girl could not walk into a bookshop and ask for Euclid, so she waited until her
+  brother's tutor could buy the book for her. Later, as a young woman, she got up at daybreak,
+  wrapped herself in a blanket because no fire was lit at that hour, and read algebra or the
+  classics until breakfast. In her ninety-second year she was very deaf and forgot people's names,
+  yet she still read higher algebra in the mornings, and if a problem beat her she attacked it again
+  the next day. She wrote that death would be a solemn voyage which did not trouble her, and that
+  her daughters' care made old age light.
+quote: I am still able to read books on the higher algebra for four or five hours in the morning, and
+  even to solve the problems.
+quote_license: public domain
+themes:
+  - old_age
+  - education
+  - work
+  - faith
+tone: joy
+worldview: A Christian who thanks God that her mind is unimpaired, and for whom happiness is a hard problem
+  and her daughters nearby.
+disputed: false
+dispute_note: null
+sources:
+  - title: Personal Recollections, from Early Life to Old Age, of Mary Somerville
+    author: Mary Somerville; ed. Martha Somerville
+    year: '1874'
+    publisher: John Murray, London (Project Gutenberg eBook 27747)
+    url: https://www.gutenberg.org/ebooks/27747
+    locator: Chapters III (algebra, Euclid) and IV (the blanket); Chapter XVIII (ninety-second year)
+  - title: Mary Fairfax Greig Somerville
+    author: J. J. O'Connor and E. F. Robertson
+    year: null
+    publisher: MacTutor, University of St Andrews
+    url: https://mathshistory.st-andrews.ac.uk/Biographies/Somerville/
+    locator: Quick info (life dates)
+stats:
+  - life-expectancy-world-2024
+  - women-80-plus-2025

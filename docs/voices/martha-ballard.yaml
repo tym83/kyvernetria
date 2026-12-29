@@ -1,0 +1,40 @@
+id: martha-ballard
+kind: fragment
+person: Martha Ballard
+born: '1735'
+died: '1812'
+country: United States
+region: North America
+era: 18th century
+language: English
+title: Wool until eleven at night
+text: >-
+  The midwife Martha Ballard ends her diary entry for 26 November 1795 near midnight. She has done
+  the housework, nursed a cow with a swollen udder and picked wool until eleven. Then Mr Densmore
+  calls her to his house, where his daughter is ill, and she sits up until day.
+quote: A womans work is Never Done as ye Song Says
+quote_license: public domain
+themes:
+  - unpaid_work
+  - ordinary_day
+  - health
+  - work
+tone: ordinary
+worldview: Happy is the woman whose strength holds out to the end.
+disputed: false
+dispute_note: null
+sources:
+  - title: Martha Ballard's Diary, Nov. 23-27, 1795 (transcription)
+    author: Martha Ballard; transcribed by Robert R. and Cynthia MacAlman McCausland
+    year: '1795'
+    publisher: DoHistory, Center for History and New Media
+    url: https://dohistory.org/diary/1795/11/17951123_txt.html
+    locator: entry for the 26th
+  - title: Who Was Martha Ballard?
+    author: DoHistory
+    year: null
+    publisher: DoHistory, Center for History and New Media
+    url: https://dohistory.org/martha/
+    locator: first paragraphs (life dates)
+stats:
+  - unpaid-care-hours-world

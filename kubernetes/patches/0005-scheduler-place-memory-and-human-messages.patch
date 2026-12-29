@@ -47,12 +47,10 @@ diff --git a/pkg/scheduler/schedule_one.go b/pkg/scheduler/schedule_one.go
 index 88d5480d..7c0967ab 100644
 --- a/pkg/scheduler/schedule_one.go
 +++ b/pkg/scheduler/schedule_one.go
-@@ -1249,7 +1249,7 @@ func (sched *Scheduler) handleSchedulingFailure(ctx context.Context, podFwk fram
+@@ -1249,5 +1249,5 @@ func (sched *Scheduler) handleSchedulingFailure(ctx context.Context, podFwk fram
  		return
  	}
  
 -	msg := truncateMessage(errMsg)
 +	msg := truncateMessage(kyvernetriaSchedulingMessage(pod, err, errMsg))
  	podFwk.EventRecorder().WithLogger(logger).Eventf(pod, nil, v1.EventTypeWarning, "FailedScheduling", "Scheduling", msg)
- 	if err := updatePod(ctx, sched.client, podFwk.APICacher(), pod, &v1.PodCondition{
- 		Type:               v1.PodScheduled,

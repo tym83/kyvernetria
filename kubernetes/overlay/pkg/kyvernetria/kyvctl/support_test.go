@@ -39,6 +39,8 @@ func TestAssessMinor(t *testing.T) {
 		{33, "2026-07-01", Grace, "2026-07-28"}, // no maintenance date recorded
 		{33, "2026-10-04", Unsupported, "2026-07-28"},
 		{20, "2026-10-04", Unsupported, "-"}, // older than the table
+		{38, "2026-12-29", Supported, "2028-03-29"},
+		{38, "2027-12-28", Maintenance, "2028-03-29"},
 		{99, "2026-10-04", Unknown, "-"},
 	} {
 		s := AssessMinor(tc.minor, day(tc.on))
@@ -59,17 +61,17 @@ func TestSupportGraceIsAboutSevenPercent(t *testing.T) {
 }
 
 func TestRenderSupport(t *testing.T) {
-	used := map[uint]*usage{37: {apiservers: 2}, 36: {apiservers: 1, kubelets: 4}}
+	used := map[uint]*usage{38: {apiservers: 2}, 37: {apiservers: 1, kubelets: 4}}
 	var out bytes.Buffer
-	if err := renderSupport(&out, used, 0, day("2026-10-04")); err != nil {
+	if err := renderSupport(&out, used, 0, day("2026-12-29")); err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"1.37   2 apiservers",
-		"1.36   1 apiserver, 4 kubelets",
-		"2027-06-28     2027-07-28          supported",
-		"supported until 2027-07-28, bounded by 1.36",
-		"1.37 alone would be supported until 2027-11-27",
+		"1.38   2 apiservers",
+		"1.37   1 apiserver, 4 kubelets",
+		"2027-10-28     2027-11-27          supported",
+		"supported until 2027-11-27, bounded by 1.37",
+		"1.38 alone would be supported until 2028-03-29",
 	} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("missing %q in:\n%s", want, out.String())
@@ -77,7 +79,7 @@ func TestRenderSupport(t *testing.T) {
 	}
 
 	out.Reset()
-	if err := renderSupport(&out, used, 1, day("2027-07-01")); err != nil {
+	if err := renderSupport(&out, used, 1, day("2027-11-01")); err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{"1 apiserver didn't answer", "upgrade grace, no fixes", "not even security bugs", "builds and tests it", "Upgrade now"} {
@@ -87,9 +89,9 @@ func TestRenderSupport(t *testing.T) {
 	}
 
 	out.Reset()
-	err := renderSupport(&out, used, 0, day("2027-08-01"))
-	if err == nil || !strings.Contains(err.Error(), "1.36, out of support") {
-		t.Errorf("past grace: err = %v, want 1.36 out of support", err)
+	err := renderSupport(&out, used, 0, day("2027-12-01"))
+	if err == nil || !strings.Contains(err.Error(), "1.37, out of support") {
+		t.Errorf("past grace: err = %v, want 1.37 out of support", err)
 	}
 
 	out.Reset()

@@ -14,7 +14,7 @@ set -euo pipefail
 CONTAINERD_VERSION="${CONTAINERD_VERSION:-2.4.0}"
 RUNC_VERSION="${RUNC_VERSION:-1.5.1}"
 CNI_VERSION="${CNI_VERSION:-1.9.1}"
-CRICTL_VERSION="${CRICTL_VERSION:-1.37.0}"
+CRICTL_VERSION="${CRICTL_VERSION:-1.38.0}"
 # containerd.service from the commit tagged v2.4.0, not from a movable tag.
 # Another commit needs CONTAINERD_SERVICE_SHA256 too.
 CONTAINERD_SERVICE_COMMIT="${CONTAINERD_SERVICE_COMMIT:-a7fe631d96c08fb14cf8eff0afdc280e99c30a94}"
@@ -39,8 +39,8 @@ pinned() { # asset
     runc-1.5.1.arm64) echo ca70e7dbd6616ca782a59b5d3ac86909123fdaa9fa3f89dcf29051c70eee7ce9 ;;
     cni-plugins-linux-amd64-v1.9.1.tgz) echo b98f74a0f8522f0a83867178729c1aa70f2158f90c45a2ca8fa791db1c76b303 ;;
     cni-plugins-linux-arm64-v1.9.1.tgz) echo 56171987d3947707c3563db2f4001bccaf50fd63468611b9f3cbecb1375ee7ec ;;
-    crictl-v1.37.0-linux-amd64.tar.gz) echo 67c983ee8a6bbce73d39a186e633c5fe4f8a70e62171ac3bd92a9c1b2c601670 ;;
-    crictl-v1.37.0-linux-arm64.tar.gz) echo c9dfdf9ebc353a0027c88622206a5e90ee6f0e78cfabf1a9ef4dc575298fd555 ;;
+    crictl-v1.38.0-linux-amd64.tar.gz) echo 0c88573bc61e6af0093ccd65297532d22955456a4cdd953454e32eb0c6be40a9 ;;
+    crictl-v1.38.0-linux-arm64.tar.gz) echo 7466d61c9963da916b51a737e359eec68fc5f02a496bda9114cf39a2ab7b2a30 ;;
     containerd.service-a7fe631d96c08fb14cf8eff0afdc280e99c30a94) echo 1941362cbaa89dd591b99c32b050d82c583d3cd2e5fa63085d7017457ec5fca8 ;;
   esac
 }

@@ -246,7 +246,7 @@ func renderMosaic(out io.Writer, cells []cell) {
 			notes = append(notes, "emulating "+c.emulated)
 		}
 		if c.restarts > 0 {
-			notes = append(notes, fmt.Sprintf("%d restarts (an escape switches allele after repeated crashes)", c.restarts))
+			notes = append(notes, plural(int(c.restarts), "restart")+" (an escape switches allele after repeated crashes)")
 		}
 		note := strings.Join(notes, "; ")
 		fmt.Fprintf(out, "%-28s %-6s %-26s %s\n", c.node, c.allele, c.version, note)

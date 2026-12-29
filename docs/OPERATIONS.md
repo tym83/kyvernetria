@@ -7,7 +7,7 @@ limits of some features.
 ## The mosaic and the version skew policy
 
 Each control-plane image carries two builds of its component: Xm, built from
-the newer minor (v1.37.2), and Xp, built from the older one (v1.36.6). The
+the newer minor (v1.38.0), and Xp, built from the older one (v1.37.4). The
 `x-inactivation` wrapper picks one when the container starts.
 
 The [version skew policy](https://kubernetes.io/releases/version-skew-policy/)
@@ -26,7 +26,7 @@ So the wrapper does this:
 | Component | Allele | Why |
 |---|---|---|
 | kube-apiserver | The node's allele, chosen at random at first boot | This is the mosaic |
-| kube-apiserver on Xm | Runs with `--emulated-version=<Xp minor>` (1.36) | Both alleles serve the same API and feature-gate defaults; they differ in code only |
+| kube-apiserver on Xm | Runs with `--emulated-version=<Xp minor>` (1.37) | Both alleles serve the same API and feature-gate defaults; they differ in code only |
 | kube-controller-manager, kube-scheduler | Always Xp | Never newer than any apiserver |
 
 The Xp minor is written into the images by `hack/build.sh`
@@ -85,14 +85,16 @@ Release images are named `ghcr.io/tym83/kyvernetria/<component>:<version>`,
 never `registry.k8s.io/...`, because they are modified builds.
 `install-kyvernetria.sh` imports them on every node and pins them in
 containerd (`io.cri-containerd.pinned=pinned`), so kubelet's image garbage
-collection never removes them. Nothing is pushed or pulled. etcd and CoreDNS
+collection never removes them, so nodes need no registry. The same images
+are also published at `ghcr.io/tym83/kyvernetria` for amd64 and arm64 under
+one tag. etcd and CoreDNS
 come unmodified from registry.k8s.io (`etcd.local.imageRepository`,
 `dns.imageRepository` in `deploy/vms/kubeadm.yaml`). The release also carries
 upstream's pause image retagged under the Kyvernetria repository, because
 kubeadm looks for pause under `imageRepository`.
 
 - **kube-proxy** carries the Xp build but is tagged with the cluster version
-  (`v1.37.2-kyvernetria.0`), because kubeadm derives its tag from
+  (`v1.38.0-kyvernetria.0`), because kubeadm derives its tag from
   `kubernetesVersion`. The image labels `io.kyvernetria.allele=Xp` and
   `org.opencontainers.image.version` say what is inside.
 - **kind** node images keep `registry.k8s.io/...` names internally. kind
@@ -113,7 +115,8 @@ The procedure below moves one step at a time. At every point:
 - the controller manager and scheduler are never newer than any apiserver's
   binary or emulated version.
 
-Old release: A = (Xm 1.37, Xp 1.36). New release: B = (Xm 1.38, Xp 1.37).
+Old release, v0.2: A = (Xm 1.37, Xp 1.36). New release, v0.3: B = (Xm 1.38,
+Xp 1.37).
 
 1. **Block escapes.** On every control-plane node:
    `touch /var/lib/kyvernetria/upgrading`.
@@ -184,16 +187,16 @@ claims 5 and 37 in [RESEARCH.md](RESEARCH.md)). During the grace:
 After the grace the minor leaves the CI matrix.
 
 A release runs two minors, so it is supported as long as its **older** one
-(Xp). The current release, (1.37, 1.36), is supported until 2027-07-28:
-1.36 reaches upstream end of life on 2027-06-28. That is four months less
-than 1.37 alone would get; it is the price of the mosaic. Plan each upgrade
+(Xp). The current release, (1.38, 1.37), is supported until 2027-11-27:
+1.37 reaches upstream end of life on 2027-10-28. That is four months less
+than 1.38 alone would get; it is the price of the mosaic. Plan each upgrade
 for before Xp's upstream end of life, and treat the grace as a buffer.
 
 `kyvctl support` reads the binary version of every apiserver (the code that
 runs, not an emulated version) and every kubelet, and prints each minor's
 stage: supported, maintenance mode, upgrade grace, out of support. It exits
 non-zero once a minor in use is out of support, so it can run in CI or a
-CronJob. `--on 2027-07-01` shows what it will say on a given day. Its dates
+CronJob. `--on 2027-11-01` shows what it will say on a given day. Its dates
 are compiled in; a minor newer than its table is reported as unknown.
 
 ## Restarting without dropping requests
@@ -428,6 +431,58 @@ the Deployment is deleted, or replaced by one with a new UID, the record is
 closed, also when its Gestation was deleted first. Records are bounded in
 size; at 256 the oldest departures go first. To forget everything, delete
 the ConfigMap.
+
+## housework, ceiling, paygap and walkhome
+
+These commands of `kyvctl` talk to the API server with your credentials and
+work on any Kubernetes cluster.
+
+| Command | Reads | Without it |
+|---|---|---|
+| `housework` | Pods, namespaces, Jobs and CronJobs in all namespaces; pod metrics (`metrics.k8s.io`) | Shows requests only and says why use is missing |
+| `ceiling` | Pods and nodes; `nodes/proxy`, for `/metrics/cadvisor` of each kubelet | Names the nodes it could not read; if none could be read, exits with an error |
+| `paygap` | Pods; pod metrics | Exits with an error: without use there is no equal work to compare |
+| `walkhome` | Nodes, pods, ReplicaSets, EndpointSlices, PodDisruptionBudgets; it writes `nodes` (cordon) and `pods/eviction` | Refuses before changing anything where it can tell beforehand |
+
+`nodes/proxy` gives broad access to kubelets. Grant it to people who may
+have it anyway, not to a dashboard.
+
+**housework** counts each container once: in a system namespace first
+(`kube-system` and its kin, namespaces labelled `kyvernetria.io/self=true`,
+`--system`), then as a DaemonSet, as a CronJob, as a sidecar. A sidecar is a
+restartable init container, any container other than the one named by
+`kubectl.kubernetes.io/default-container`, or, without that annotation, one
+with the name of a well-known helper such as `istio-proxy`. Where nothing tells the containers of a pod apart, they
+count as the service's own, and the report says how many there were.
+
+**ceiling** reads cAdvisor's counters twice, `--window` apart (40 seconds
+by default). A container is reported when the kernel throttled it in at
+least `--above` percent (10) of its scheduling periods while more than 20%
+of the node's CPU was idle. On a busier node a higher limit would only move
+the queue, so such containers are counted and not listed. One window is one
+moment; repeat it at a busy hour before changing a limit.
+
+**paygap** compares containers with the same image digest and the same
+`command` whose CPU and memory use are within `--similar` (1.5 times) of each
+other. The replicas of one workload count as one. If their `args` differ, it
+says so, because one program can do two jobs.
+
+**walkhome** differs from `kubectl drain` in what it waits for. drain waits
+for the old pods to go; walkhome waits for the new pod to be Ready on
+another node and listed as ready in every EndpointSlice Service that had the
+old one.
+
+- Pods that are not Ready go last, so that they hold nobody up.
+- An eviction refused by a PodDisruptionBudget is retried until `--timeout`
+  (10 minutes for each pod).
+- Pods of Jobs are not evicted; it waits for them to finish. Placeholder
+  pods of Gestation are evicted without waiting for a replacement.
+- It refuses to start if a pod has no controller, if `emptyDir` data would
+  be lost (allow that with `--delete-emptydir-data`), or if no other node is
+  Ready and schedulable.
+- When it stops early, by a timeout or Ctrl-C, the remaining pods stay where
+  they are and the node stays cordoned. The message names who is home, who
+  is on the way and who has not left, and how to go on or undo the cordon.
 
 ## Limits worth knowing
 

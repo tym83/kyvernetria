@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Turns an upstream kubernetes/kubernetes checkout into a Kyvernetria tree:
-# copies the overlay (new files) and applies the patch series (changes to
-# upstream files).
+# copies the overlay (new files) and the voices collection (docs/voices,
+# which kyvctl embeds), and applies the patch series (changes to upstream
+# files).
 #
 #   hack/apply.sh [--reset] <kubernetes-checkout>
 #   hack/apply.sh --verify <kubernetes-checkout>
 #
 # Idempotent: after every patch has applied, a marker in the checkout's git
-# directory records a hash of kubernetes/overlay and kubernetes/patches and
-# the upstream commit. A rerun with the same inputs does nothing. If the
+# directory records a hash of kubernetes/overlay, kubernetes/patches and
+# docs/voices, and the upstream commit. A rerun with the same inputs does nothing. If the
 # inputs changed, or an earlier run failed half-way, the tree has to start
 # from a clean upstream checkout again: --reset does that with
 # `git reset --hard && git clean -fd`, discarding local changes in the tree,
@@ -21,6 +22,8 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=hack/lib.sh
+source "${root}/hack/lib.sh"
 reset=false
 verify=false
 case "${1:-}" in
@@ -34,11 +37,12 @@ sha256() {
   if command -v sha256sum >/dev/null; then sha256sum; else shasum -a 256; fi
 }
 
-# inputs_hash identifies the overlay and the patch series by content and path.
+# inputs_hash identifies the overlay, the patch series and the voices by
+# content and path.
 inputs_hash() {
   (
     cd "${root}/kubernetes"
-    find overlay patches -type f | LC_ALL=C sort | while IFS= read -r f; do
+    { find overlay patches -type f; find ../docs/voices -name '*.yaml' -type f 2>/dev/null || true; } | LC_ALL=C sort | while IFS= read -r f; do
       printf '%s %s\n' "$(sha256 < "${f}" | cut -d' ' -f1)" "${f}"
     done
   ) | sha256 | cut -d' ' -f1
@@ -84,8 +88,12 @@ if [ -n "$(git -C "${tree}" status --porcelain)" ]; then
 fi
 
 cp -R "${root}/kubernetes/overlay/." "${tree}/"
-# The same patch series applies to every supported minor.
-for patch in "${root}"/kubernetes/patches/*.patch; do
+if [ -d "${root}/docs/voices" ]; then
+  find "${root}/docs/voices" -maxdepth 1 -name '*.yaml' -exec cp {} "${tree}/pkg/kyvernetria/voices/collection/" \;
+fi
+# The series applies to every supported minor; a directory named after a
+# minor holds what only that one needs, such as a helper from a later one.
+for patch in "${root}"/kubernetes/patches/*.patch "${root}/kubernetes/patches/$(tree_minor "${tree}")"/*.patch; do
   [ -e "${patch}" ] || continue
   git -C "${tree}" apply --whitespace=nowarn "${patch}" || {
     echo "patch $(basename "${patch}") does not apply to ${describe}" >&2

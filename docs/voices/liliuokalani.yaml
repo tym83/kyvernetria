@@ -1,0 +1,50 @@
+id: liliuokalani
+kind: story
+person: Queen Liliʻuokalani
+born: '1838'
+died: '1917'
+country: Hawaii
+region: Oceania
+era: 19th century
+language: English
+title: Music in a guarded palace
+text: >-
+  Liliʻuokalani, the last monarch of Hawaii, wrote music all her life. In 1895, after the monarchy
+  had been overthrown, she was sentenced for concealing knowledge of treason and held in her own
+  palace. Newspapers were forbidden, but paper and pencils were not, so she ruled the lines of the
+  staff by hand and wrote songs down at first without an instrument, by voice alone. Three of them
+  reached Chicago and were printed, among them "Aloha Oe". Flowers from her garden came wrapped in
+  newspaper, and she unwrapped them herself to read the scraps. She prayed each morning, arranged
+  the flowers, crocheted, tended her ferns and kept canaries. When she was let out in September, it
+  seemed to her that the trees and flowers of her old home had never looked so charming.
+quote: To compose was as natural to me as to breathe
+quote_license: public domain
+themes:
+  - faith
+  - work
+  - ordinary_day
+  - friendship
+tone: mixed
+worldview: Composing is a gift of nature and a great consolation, even in confinement.
+disputed: false
+dispute_note: null
+sources:
+  - title: Hawaii's Story by Hawaii's Queen
+    author: Liliuokalani
+    year: '1898'
+    publisher: Lee and Shepard, Boston
+    url: https://archive.org/details/hawaiisstorybyh00lili
+    locator: pp. 30-31 (composing); pp. 289-296 (imprisonment and release)
+  - title: 'Library of Congress Name Authority File: Liliuokalani, Queen of Hawaii, 1838-1917'
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress
+    url: https://id.loc.gov/authorities/names/label/Liliuokalani%2C%20Queen%20of%20Hawaii%2C%201838-1917
+    locator: authorized heading (life dates)
+  - title: The 1897 Petition Against the Annexation of Hawaii
+    author: U.S. National Archives and Records Administration
+    year: null
+    publisher: National Archives
+    url: https://www.archives.gov/education/lessons/hawaii-petition
+    locator: background text ("Hawaii's last monarch")
+stats: []

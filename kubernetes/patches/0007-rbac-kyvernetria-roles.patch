@@ -15,11 +15,9 @@ diff --git a/plugin/pkg/auth/authorizer/rbac/bootstrappolicy/policy.go b/plugin/
 index 2021d820..ea89ca9e 100644
 --- a/plugin/pkg/auth/authorizer/rbac/bootstrappolicy/policy.go
 +++ b/plugin/pkg/auth/authorizer/rbac/bootstrappolicy/policy.go
-@@ -660,6 +660,7 @@ func ClusterRoles() []rbacv1.ClusterRole {
+@@ -660,4 +660,5 @@ func ClusterRoles() []rbacv1.ClusterRole {
  		rbacv1helpers.NewRule(Read...).Groups(storageGroup).Resources("csidrivers").RuleOrDie(),
  		rbacv1helpers.NewRule(Read...).Groups(storageGroup).Resources("csistoragecapacities").RuleOrDie(),
  	}
 +	kubeSchedulerRules = append(kubeSchedulerRules, kyvernetriaSchedulerRules()...)
  	// Needed for dynamic resource allocation.
- 	if utilfeature.DefaultFeatureGate.Enabled(features.DynamicResourceAllocation) {
- 		kubeSchedulerRules = append(kubeSchedulerRules,

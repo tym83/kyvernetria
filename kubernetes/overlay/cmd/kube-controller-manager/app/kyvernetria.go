@@ -76,7 +76,7 @@ func newKyvernetriaRelationshipsControllerDescriptor() *ControllerDescriptor {
 }
 
 func newKyvernetriaRelationshipsController(ctx context.Context, controllerContext ControllerContext, controllerName string) (Controller, error) {
-	config, err := controllerContext.NewClientConfig("kyvernetria-relationships")
+	config, err := clientConfig(controllerContext.ClientBuilder, "kyvernetria-relationships")
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +125,7 @@ func newKyvernetriaGestationControllerDescriptor() *ControllerDescriptor {
 }
 
 func newKyvernetriaGestationController(ctx context.Context, controllerContext ControllerContext, controllerName string) (Controller, error) {
-	config, err := controllerContext.NewClientConfig("kyvernetria-gestation")
+	config, err := clientConfig(controllerContext.ClientBuilder, "kyvernetria-gestation")
 	if err != nil {
 		return nil, err
 	}

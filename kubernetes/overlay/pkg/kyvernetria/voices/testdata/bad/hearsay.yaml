@@ -1,0 +1,15 @@
+id: hearsay
+kind: story
+person: Cee Fixture
+country: Testland
+title: Two copies of one source
+text: Text.
+quote: Words.
+themes: []
+tone: cheerful
+disputed: true
+sources:
+  - {title: One, author: Somebody, publisher: Test Press}
+  - {title: Two, author: Somebody Else, publisher: test press}
+stats:
+  - id: nowhere

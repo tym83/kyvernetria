@@ -1,0 +1,49 @@
+id: domitila-barrios
+kind: story
+person: Domitila Barrios de Chungara
+born: '1937'
+died: '2012'
+country: Bolivia
+region: Latin America and the Caribbean
+era: 20th century
+language: Spanish
+title: A miner's wife starts her day
+text: >-
+  Domitila's day began at four in the morning, especially when her husband was on the first shift
+  and needed his breakfast. She then made about a hundred salteñas, filled pastries that she sold in
+  the street because a miner's wage did not cover what the family needed. The children peeled
+  potatoes and carrots before school. She sold from eight until one, bought provisions, gave two
+  unpaid hours a day to the Housewives' Committee, and washed clothes, and at night she prepared for
+  the next morning. In 1975 she travelled to Mexico for the forum held alongside the United Nations
+  conference on women. There she told other participants that they did not know what it was to get
+  up at four and go to bed at eleven or twelve to finish the housework. For women like her, she
+  said, the first task was to change the system together with the men.
+quote: Mi jornada empieza a las 4 de la mañana
+quote_translation: My day begins at four in the morning
+quote_license: short quotation; text © Domitila Barrios de Chungara and Moema Viezzer (own translation)
+themes:
+  - unpaid_work
+  - work
+  - ordinary_day
+  - motherhood
+tone: hardship
+worldview: Men and women of the mines should change the system they live under together, rather than
+  fight each other.
+disputed: false
+dispute_note: null
+sources:
+  - title: Si me permiten hablar... Testimonio de Domitila, una mujer de las minas de Bolivia (excerpts)
+    author: Domitila Barrios de Chungara with Moema Viezzer
+    year: '1977'
+    publisher: LibreTexts, Saint Mary's College
+    url: https://human.libretexts.org/Courses/Saint_Mary's_College_(Notre_Dame_IN)/Aprende_Espanol_con_Libretexts_(Learn_Spanish_with_Libretexts)/Conversacion_mujeres/03_Domitila_Barrios/7_Domitila_Todo
+    locator: excerpt marked pp. 22-23, and the excerpt on the 1975 Tribuna in Mexico
+  - title: Domitila Barrios de Chungara, 1937-2012
+    author: Monthly Review
+    year: '2012'
+    publisher: Monthly Review
+    url: https://monthlyreview.org/domitila-barrios-de-chungara-1937-2012/
+    locator: whole article (life dates)
+stats:
+  - time-use-bolivia-2001
+  - unpaid-care-out-of-labour-force
