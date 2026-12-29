@@ -297,7 +297,7 @@ func TestPayGap(t *testing.T) {
 		t.Fatalf("%d jobs, want 5: %+v", len(jobs), jobs)
 	}
 	gaps := PayGaps(jobs, 1.5)
-	if len(gaps) != 1 || len(gaps[0].jobs) != 2 || gaps[0].gaps[0] != 0.8 || gaps[0].commands {
+	if len(gaps) != 1 || len(gaps[0].jobs) != 2 || gaps[0].gaps[0] != 0.8 || gaps[0].args {
 		t.Fatalf("gaps: %+v", gaps)
 	}
 	var out bytes.Buffer
@@ -313,8 +313,15 @@ func TestPayGap(t *testing.T) {
 	two := []v1.Pod{runningPod("a", "x-0", "StatefulSet", "x", told), runningPod("a", "y-0", "StatefulSet", "y", other)}
 	two[1].Spec.Containers[0].Resources.Requests = list("200m", "128Mi")
 	gaps = PayGaps(Jobs(two, map[string]podUsage{"a/x-0": {"api": {50, mi}}, "a/y-0": {"api": {50, mi}}}), 1.5)
-	if len(gaps) != 1 || !gaps[0].commands {
-		t.Errorf("different commands aren't noticed: %+v", gaps)
+	if len(gaps) != 1 || !gaps[0].args {
+		t.Errorf("different arguments aren't noticed: %+v", gaps)
+	}
+
+	// A shell image running two scripts: two jobs, whatever they are given.
+	two[0].Spec.Containers[0].Command = []string{"sh", "-c", "sweep"}
+	two[1].Spec.Containers[0].Command = []string{"sh", "-c", "cook"}
+	if gaps = PayGaps(Jobs(two, map[string]podUsage{"a/x-0": {"api": {50, mi}}, "a/y-0": {"api": {50, mi}}}), 1.5); len(gaps) != 0 {
+		t.Errorf("different programs are compared: %+v", gaps)
 	}
 
 	out.Reset()

@@ -462,10 +462,10 @@ of the node's CPU was idle. On a busier node a higher limit would only move
 the queue, so such containers are counted and not listed. One window is one
 moment; repeat it at a busy hour before changing a limit.
 
-**paygap** compares containers with the same image digest whose CPU and
-memory use are within `--similar` (1.5 times) of each other. The replicas of
-one workload count as one. If their commands or arguments differ, it says
-so, because one image can do two jobs.
+**paygap** compares containers with the same image digest and the same
+`command` whose CPU and memory use are within `--similar` (1.5 times) of each
+other. The replicas of one workload count as one. If their `args` differ, it
+says so, because one program can do two jobs.
 
 **walkhome** differs from `kubectl drain` in what it waits for. drain waits
 for the old pods to go; walkhome waits for the new pod to be Ready on

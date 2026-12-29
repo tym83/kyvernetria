@@ -47,9 +47,10 @@ func newPayGapCommand(f cmdutil.Factory, streams genericiooptions.IOStreams) *co
 	c := &cobra.Command{
 		Use:   "paygap [-A]",
 		Short: "Find containers that do the same work with different requests and limits",
-		Long: "paygap compares containers that run the same image and use about as much CPU and memory, and\n" +
-			"shows those whose requests or limits differ all the same. The gap is counted the way pay gaps\n" +
-			"are: how much less the lowest gets than the highest, as a share of the highest.\n\n" +
+		Long: "paygap compares containers that run the same image with the same command and use about as\n" +
+			"much CPU and memory, and shows those whose requests or limits differ all the same. The gap\n" +
+			"is counted the way pay gaps are: how much less the lowest gets than the highest, as a share\n" +
+			"of the highest.\n\n" +
 			"\"About as much\" is within --similar of each other, for both CPU and memory, or closer than\n" +
 			"10m and 16Mi. Use comes from the metrics API and is what it measured last: before changing\n" +
 			"anything, look again at a busy hour. Replicas of one workload count as one.\n\n" +
@@ -110,16 +111,17 @@ type job struct {
 	// imageID is the image's digest once it runs: two tags may name one
 	// image, and one tag two.
 	imageID string
-	// command is its command and arguments: the same image told to do
-	// something else may be another job.
-	command   string
-	resources v1.ResourceRequirements
-	replicas  int
-	used      amount
+	// command is the program it runs instead of the image's own: a shell
+	// image running two scripts does two jobs. args are its arguments,
+	// which may or may not make the work different.
+	command, args string
+	resources     v1.ResourceRequirements
+	replicas      int
+	used          amount
 }
 
 func (j *job) key() string {
-	return strings.Join([]string{j.imageID, j.namespace, j.workload, j.container, pay(j.resources), j.command}, "\x00")
+	return strings.Join([]string{j.imageID, j.namespace, j.workload, j.container, pay(j.resources), j.command, j.args}, "\x00")
 }
 
 // payFields are what a container is given, in the order they are shown.
@@ -180,7 +182,7 @@ func Jobs(pods []v1.Pod, usage map[string]podUsage) []job {
 			}
 			j := &job{namespace: p.Namespace, workload: workloadOf(p), container: c.Name, image: c.Image,
 				imageID: orDefault(ids[c.Name], c.Image), resources: c.Resources,
-				command: strings.Join(append(slices.Clone(c.Command), c.Args...), " ")}
+				command: strings.Join(c.Command, " "), args: strings.Join(c.Args, " ")}
 			// During a rollout or an in-place resize, replicas of one
 			// workload may differ; then they are separate jobs.
 			if same := found[j.key()]; same != nil {
@@ -216,24 +218,26 @@ type payGap struct {
 	gaps [4]float64 // by payFields: (highest-lowest)/highest
 	// unlimited marks a limit that some of the jobs have and others don't.
 	unlimited [4]bool
-	// commands is true when they don't all run the same command.
-	commands bool
+	// args is true when they don't all have the same arguments.
+	args bool
 }
 
-// PayGaps groups jobs with the same image and similar use, and returns the
+// PayGaps groups jobs with the same image, command and similar use, and returns the
 // groups in which somebody is given less than somebody else.
 func PayGaps(jobs []job, similar float64) []payGap {
-	byImage := map[string][]job{}
-	var images []string
+	type work struct{ imageID, command string }
+	byWork := map[work][]job{}
+	var kinds []work
 	for _, j := range jobs {
-		if byImage[j.imageID] == nil {
-			images = append(images, j.imageID)
+		w := work{j.imageID, j.command}
+		if byWork[w] == nil {
+			kinds = append(kinds, w)
 		}
-		byImage[j.imageID] = append(byImage[j.imageID], j)
+		byWork[w] = append(byWork[w], j)
 	}
 	var out []payGap
-	for _, image := range images {
-		same := byImage[image]
+	for _, w := range kinds {
+		same := byWork[w]
 		sort.SliceStable(same, func(a, b int) bool { return same[a].used.cpu < same[b].used.cpu })
 		var groups [][]job
 	next:
@@ -293,7 +297,7 @@ func compare(jobs []job) (g payGap, ok bool) {
 		}
 	}
 	for _, j := range jobs[1:] {
-		g.commands = g.commands || j.command != jobs[0].command
+		g.args = g.args || j.args != jobs[0].args
 	}
 	return g, ok
 }
@@ -321,8 +325,8 @@ func renderPayGap(out io.Writer, gaps []payGap, compared, top int) {
 		}
 		w.Flush()
 		fmt.Fprintf(out, "  Gap: %s.\n", g.describe())
-		if g.commands {
-			fmt.Fprintln(out, "  They don't run the same command, so check that the work is the same.")
+		if g.args {
+			fmt.Fprintln(out, "  Their arguments differ, so check that the work is the same.")
 		}
 		fmt.Fprintln(out)
 	}

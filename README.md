@@ -136,7 +136,7 @@ administrator should ask anyway.
 |---|---|---|
 | `kyvctl housework` | How much CPU and memory go to sidecars, DaemonSets, CronJobs and system namespaces, which workloads do that work, and which of them request nothing, so that the scheduler counts them as free | Women do 76.2% of the world's hours of unpaid care work (ILO 2018, 64 countries) |
 | `kyvctl ceiling` | Which containers were throttled by their own CPU limit while their node had idle CPU, from the kubelets' cAdvisor metrics | Women held 30.5% of managerial positions worldwide in 2025 and about 40% of all jobs (UN 2026) |
-| `kyvctl paygap` | Which containers run the same image and use about as much, yet have different requests or limits | The median full-time woman earns 10.1% less than the median man across the OECD (2024). In 15 countries a gap of 7% to 26% remains in the same occupation at the same employer (Penner et al. 2023) |
+| `kyvctl paygap` | Which containers run the same image and command and use about as much, yet have different requests or limits | The median full-time woman earns 10.1% less than the median man across the OECD (2024). In 15 countries a gap of 7% to 26% remains in the same occupation at the same employer (Penner et al. 2023) |
 | `kyvctl walkhome` | Whether each pod leaving a node has arrived: the next one sets off only when the replacement is Ready elsewhere and back in its Services | 67% of women and 78% of men feel safe walking alone at night where they live (Gallup, 144 countries, 2024) |
 
 The first three only read. They need metrics to say anything about use:
