@@ -41,7 +41,7 @@ jobs:
         # edge changes under it.
         run: |
           curl -fsSL https://raw.githubusercontent.com/kuberoot-dev/kuberoot/main/distros/edge/profile.yaml -o "${RUNNER_TEMP}/edge.yaml"
-          python3 distro/kuberoot/kyvernetria/profile.py "${RUNNER_TEMP}/edge.yaml" 1.36 > "${RUNNER_TEMP}/kyvernetria.yaml"
+          python3 distro/kuberoot/kyvernetria/profile.py "${RUNNER_TEMP}/edge.yaml" 1.37 > "${RUNNER_TEMP}/kyvernetria.yaml"
           grep -q 'program: /usr/bin/kube-apiserver.Xm' "${RUNNER_TEMP}/kyvernetria.yaml"
       - name: Alert rules
         env:
@@ -53,11 +53,12 @@ jobs:
 
   kubernetes:
     # Every supported allele must take the patch series and pass both the
-    # Kyvernetria tests and the upstream tests of every package we touch.
+    # Kyvernetria tests (the rules of docs/voices among them) and the
+    # upstream tests of every package we touch.
     strategy:
       fail-fast: false
       matrix:
-        tag: [v1.37.2, v1.36.6]
+        tag: [v1.38.0, v1.37.4]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
