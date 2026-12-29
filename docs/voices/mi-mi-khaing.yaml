@@ -1,0 +1,37 @@
+id: mi-mi-khaing
+kind: fragment
+person: Mi Mi Khaing
+born: '1916'
+died: '1990'
+country: Burma (now Myanmar)
+region: Southeast Asia
+era: 20th century
+language: English
+title: Odd or even
+text: >-
+  As a child in Burma, Mi Mi Khaing loved counting. She knew how many steps led up to every pagoda her family
+  had visited and how many matches there were in a box. When she played at guessing odd or even with her
+  brother, she counted out hundreds of custard apple seeds, while he, who hated to count, tried not to hit
+  her.
+quote: I would take as great a pile as my two hands could cover because I loved counting
+quote_license: short quotation; © Longmans, Green & Co.
+themes:
+  - ordinary_day
+tone: joy
+worldview: Counting is a pleasure in itself.
+disputed: false
+dispute_note: null
+sources:
+  - title: Burmese Family
+    author: Mi Mi Khaing
+    year: '1946'
+    publisher: Longmans, Green & Co.
+    url: https://archive.org/details/in.ernet.dli.2015.350413
+    locator: p. 29
+  - title: Daw Mi Mi Khaing (1916-1990)
+    author: Encyclopedia.com
+    year: null
+    publisher: Encyclopedia.com
+    url: https://encyclopedia.com/women/dictionaries-thesauruses-pictures-and-press-releases/daw-mi-mi-khaing-1916-1990
+    locator: whole entry
+stats: []
