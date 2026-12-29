@@ -13,6 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+
 package kyvctl
 
 import (
@@ -21,6 +22,7 @@ import (
 	"io"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -28,7 +30,7 @@ import (
 	"github.com/robfig/cron/v3"
 	"github.com/spf13/cobra"
 	batchv1 "k8s.io/api/batch/v1"
-	v1 "k8s.io/api/core/v1"
+	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
@@ -124,7 +126,7 @@ func newHouseworkCommand(f cmdutil.Factory, streams genericiooptions.IOStreams) 
 	c.Flags().IntVar(&top, "top", 10, "How many workloads to list")
 	c.Flags().StringSliceVar(&system, "system", nil, "More namespaces to count as the system's (comma-separated)")
 	extra := addVoicesFlag(c)
-	c.Run = func(cmd *cobra.Command, args []string) {
+	c.Run = func(cmd *cobra.Command, _ []string) {
 		cmdutil.CheckErr(func() error {
 			if top < 1 {
 				return fmt.Errorf("--top must be at least 1, got %d", top)
@@ -146,28 +148,28 @@ func runHousework(ctx context.Context, f cmdutil.Factory, out io.Writer, system 
 	}
 	namespaces, err := client.CoreV1().Namespaces().List(ctx, metav1.ListOptions{})
 	if err != nil {
-		return err
+		return failed("list namespaces", err)
 	}
 	isSystem := map[string]bool{}
 	for _, ns := range append(slices.Clone(systemNamespaces), system...) {
 		isSystem[ns] = true
 	}
 	for _, ns := range namespaces.Items {
-		if ns.Labels[kyvernetria.SelfLabel] == "true" {
+		if ns.Labels[kyvernetria.SelfLabel] == strconv.FormatBool(true) {
 			isSystem[ns.Name] = true
 		}
 	}
-	var pods []v1.Pod
-	if err := eachPod(ctx, client, metav1.NamespaceAll, "", func(p *v1.Pod) { pods = append(pods, *p) }); err != nil {
+	var pods []corev1.Pod
+	if err := eachPod(ctx, client, metav1.NamespaceAll, func(p *corev1.Pod) { pods = append(pods, *p) }); err != nil {
 		return err
 	}
 	jobs, err := client.BatchV1().Jobs(metav1.NamespaceAll).List(ctx, metav1.ListOptions{})
 	if err != nil {
-		return err
+		return failed("list Jobs", err)
 	}
 	cronJobs, err := client.BatchV1().CronJobs(metav1.NamespaceAll).List(ctx, metav1.ListOptions{})
 	if err != nil {
-		return err
+		return failed("list CronJobs", err)
 	}
 	usage, missing := usageByPod(ctx, metrics, metav1.NamespaceAll)
 	h := CountHousework(pods, jobs.Items, cronJobs.Items, usage, isSystem, time.Now())
@@ -176,7 +178,7 @@ func runHousework(ctx context.Context, f cmdutil.Factory, out io.Writer, system 
 }
 
 // CountHousework sorts every running container into its chore.
-func CountHousework(pods []v1.Pod, jobs []batchv1.Job, cronJobs []batchv1.CronJob, usage map[string]podUsage, isSystem map[string]bool, now time.Time) *Housework {
+func CountHousework(pods []corev1.Pod, jobs []batchv1.Job, cronJobs []batchv1.CronJob, usage map[string]podUsage, isSystem map[string]bool, now time.Time) *Housework {
 	h := &Housework{Workers: map[string]*worker{}}
 	cronOf := map[types.UID]string{} // job UID -> CronJob
 	for i := range jobs {
@@ -194,75 +196,93 @@ func CountHousework(pods []v1.Pod, jobs []batchv1.Job, cronJobs []batchv1.CronJo
 	return h
 }
 
-func (h *Housework) countPod(p *v1.Pod, cronOf map[types.UID]string, used podUsage, system bool) {
-	workload := workloadOf(p)
-	whole := paidWork // the chore of the pod as a whole
-	owner := metav1.GetControllerOf(p)
-	cron := ""
-	if owner != nil {
-		cron = cronOf[owner.UID]
+func (h *Housework) countPod(p *corev1.Pod, cronOf map[types.UID]string, used podUsage, system bool) {
+	cronJob := ""
+	if owner := metav1.GetControllerOf(p); owner != nil {
+		cronJob = cronOf[owner.UID]
 	}
-	if cron != "" {
-		workload = "cronjob/" + cron
+	n := podCount{h: h, pod: p, workload: workloadOf(p), used: used, counted: map[chore]bool{}}
+	if cronJob != "" {
+		n.workload = "cronjob/" + cronJob
 	}
-	switch {
-	case system:
-		whole = choreSystem
-	case p.Labels[kyvernetria.PlacentaLabel] != "":
-		whole = choreReserved
-	case owner != nil && owner.Kind == "DaemonSet":
-		whole = choreDaemonSet
-	case cron != "":
-		whole = choreCronJob
-	}
-
-	counted := map[chore]bool{} // a pod counts once in each chore it takes part in
-	count := func(c *v1.Container, as chore) {
-		t := tally{containers: 1, requested: amountOf(c.Resources.Requests), used: used[c.Name]}
-		if t.requested.cpu == 0 && t.requested.mem == 0 {
-			t.unasked = 1
-		}
-		if !counted[as] {
-			counted[as] = true
-			t.pods = 1
-		}
-		h.Chores[as].add(t)
-		if as == paidWork {
-			return
-		}
-		key := fmt.Sprintf("%d/%s/%s", as, p.Namespace, workload)
-		if h.Workers[key] == nil {
-			h.Workers[key] = &worker{namespace: p.Namespace, workload: workload, chore: as}
-		}
-		h.Workers[key].add(t)
-	}
-	as := func(helper bool) chore {
-		if helper && whole == paidWork {
-			return choreSidecar
-		}
-		return whole
+	whole := wholeChore(p, cronJob, system)
+	helping := whole // what a helper container of the pod does
+	if whole == paidWork {
+		helping = choreSidecar
 	}
 	for i := range p.Spec.InitContainers {
 		if c := &p.Spec.InitContainers[i]; isSidecar(c) {
-			count(c, as(true))
+			n.count(c, helping)
 		}
 	}
-	main := p.Annotations[defaultContainerAnnotation]
-	if !slices.ContainsFunc(p.Spec.Containers, func(c v1.Container) bool { return c.Name == main }) {
-		main = ""
-	}
+	main := mainContainer(p)
 	unknown := 0
 	for i := range p.Spec.Containers {
 		c := &p.Spec.Containers[i]
-		helper := len(p.Spec.Containers) > 1 && c.Name != main && (main != "" || helperNames[c.Name])
-		if !helper {
-			unknown++
+		if len(p.Spec.Containers) > 1 && c.Name != main && (main != "" || helperNames[c.Name]) {
+			n.count(c, helping)
+			continue
 		}
-		count(c, as(helper))
+		unknown++
+		n.count(c, whole)
 	}
 	if whole == paidWork && unknown > 1 {
 		h.Ambiguous += unknown
 	}
+}
+
+// wholeChore is the chore of a pod as a whole, or paidWork.
+func wholeChore(p *corev1.Pod, cronJob string, system bool) chore {
+	owner := metav1.GetControllerOf(p)
+	switch {
+	case system:
+		return choreSystem
+	case p.Labels[kyvernetria.PlacentaLabel] != "":
+		return choreReserved
+	case owner != nil && owner.Kind == kindDaemonSet:
+		return choreDaemonSet
+	case cronJob != "":
+		return choreCronJob
+	}
+	return paidWork
+}
+
+// mainContainer is the container the pod's annotation names, or "".
+func mainContainer(p *corev1.Pod) string {
+	main := p.Annotations[defaultContainerAnnotation]
+	if !slices.ContainsFunc(p.Spec.Containers, func(c corev1.Container) bool { return c.Name == main }) {
+		return ""
+	}
+	return main
+}
+
+// podCount adds the containers of one pod to the housework.
+type podCount struct {
+	h        *Housework
+	pod      *corev1.Pod
+	workload string
+	used     podUsage
+	counted  map[chore]bool // a pod counts once in each chore it takes part in
+}
+
+func (n *podCount) count(c *corev1.Container, as chore) {
+	t := tally{containers: 1, requested: amountOf(c.Resources.Requests), used: n.used[c.Name]}
+	if t.requested.cpu == 0 && t.requested.mem == 0 {
+		t.unasked = 1
+	}
+	if !n.counted[as] {
+		n.counted[as] = true
+		t.pods = 1
+	}
+	n.h.Chores[as].add(t)
+	if as == paidWork {
+		return
+	}
+	key := fmt.Sprintf("%d/%s/%s", as, n.pod.Namespace, n.workload)
+	if n.h.Workers[key] == nil {
+		n.h.Workers[key] = &worker{namespace: n.pod.Namespace, workload: n.workload, chore: as}
+	}
+	n.h.Workers[key].add(t)
 }
 
 func (t *tally) add(o tally) {
@@ -329,117 +349,140 @@ func firesPerDay(schedule string, now time.Time) (int, bool) {
 	return n, true
 }
 
+// houseworkPage is the housework as it is printed.
+type houseworkPage struct {
+	out        io.Writer
+	h          *Housework
+	all, house tally
+	workers    []*worker // the biggest first
+	measured   bool      // use is known, not only requests
+	top        int
+}
+
+// renderHousework prints the housework. missing says why there are no
+// figures of use, or is empty.
 func renderHousework(out io.Writer, h *Housework, missing string, top int) {
-	var all, house tally
+	p := &houseworkPage{out: out, h: h, measured: missing == "", top: top}
 	for c, t := range h.Chores {
-		all.add(t)
+		p.all.add(t)
 		if chore(c) != paidWork {
-			house.add(t)
+			p.house.add(t)
 		}
 	}
-	if all.containers == 0 {
+	if p.all.containers == 0 {
 		fmt.Fprintln(out, "Nothing is running here, so there is no housework to count.")
 		return
 	}
-	measured := missing == ""
-	line := func(w io.Writer, name string, t tally) {
-		used := "-\t-\t-\t-"
-		if measured {
-			used = fmt.Sprintf("%s\t%s\t%s\t%s", cores(t.used.cpu), percent(t.used.cpu, all.used.cpu),
-				formatMemory(t.used.mem), percent(t.used.mem, all.used.mem))
-		}
-		fmt.Fprintf(w, "%s\t%d\t%s\t%s\t%s\t%s\t%s\t\n", name, t.containers,
-			cores(t.requested.cpu), percent(t.requested.cpu, all.requested.cpu),
-			formatMemory(t.requested.mem), percent(t.requested.mem, all.requested.mem), used)
+	for _, x := range h.Workers {
+		p.workers = append(p.workers, x)
 	}
-	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', tabwriter.AlignRight)
-	fmt.Fprintln(w, "\tCONTAINERS\tCPU ASKED\t\tMEMORY ASKED\t\tCPU USED\t\tMEMORY USED\t\t")
-	for c, t := range h.Chores {
-		if t.containers > 0 && chore(c) != paidWork {
-			line(w, choreNames[c], t)
-		}
-	}
-	line(w, "Housework in all", house)
-	line(w, choreNames[paidWork], h.Chores[paidWork])
-	w.Flush()
+	sort.Slice(p.workers, func(i, j int) bool { return p.bigger(p.workers[i], p.workers[j]) })
 
-	if measured {
+	p.shares()
+	if p.measured {
 		fmt.Fprintf(out, "\nKeeping the cluster going takes %s of the CPU and %s of the memory in use.\n",
-			percent(house.used.cpu, all.used.cpu), percent(house.used.mem, all.used.mem))
+			percent(p.house.used.cpu, p.all.used.cpu), percent(p.house.used.mem, p.all.used.mem))
 	} else {
 		fmt.Fprintf(out, "\nKeeping the cluster going takes %s of the CPU and %s of the memory requested.\nWhat is really used I can't say: %s.\n",
-			percent(house.requested.cpu, all.requested.cpu), percent(house.requested.mem, all.requested.mem), missing)
+			percent(p.house.requested.cpu, p.all.requested.cpu), percent(p.house.requested.mem, p.all.requested.mem), missing)
 	}
-
-	workers := make([]*worker, 0, len(h.Workers))
-	for _, x := range h.Workers {
-		workers = append(workers, x)
+	if len(p.workers) > 0 {
+		p.whoDoesIt()
 	}
-	// Biggest first, by what is known: use when measured, else requests.
-	size := func(x *worker) amount {
-		if measured {
-			return x.used
-		}
-		return x.requested
-	}
-	sort.Slice(workers, func(i, j int) bool {
-		a, b := workers[i], workers[j]
-		if size(a).cpu != size(b).cpu {
-			return size(a).cpu > size(b).cpu
-		}
-		if size(a).mem != size(b).mem {
-			return size(a).mem > size(b).mem
-		}
-		return a.namespace+"/"+a.workload < b.namespace+"/"+b.workload
-	})
-	if len(workers) == 0 {
-		return
-	}
-	fmt.Fprintln(out, "\nWho does it:")
-	tw := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "  NAMESPACE\tWORKLOAD\tAS\tPODS\tCPU ASKED\tCPU USED\tMEMORY ASKED\tMEMORY USED")
-	as := [...]string{"system", "daemonset", "cronjob", "sidecar", "reserved room"}
-	for i, x := range workers {
-		if i == top {
-			break
-		}
-		usedCPU, usedMem := "-", "-"
-		if measured {
-			usedCPU, usedMem = cores(x.used.cpu), formatMemory(x.used.mem)
-		}
-		fmt.Fprintf(tw, "  %s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\n", x.namespace, x.workload, as[x.chore], x.pods,
-			askedOrNothing(cores(x.requested.cpu), x.requested.cpu), usedCPU,
-			askedOrNothing(formatMemory(x.requested.mem), x.requested.mem), usedMem)
-	}
-	tw.Flush()
-	if n := len(workers) - top; n > 0 {
-		fmt.Fprintf(out, "  and %s (--top %d shows all)\n", plural(n, "more workload"), len(workers))
-	}
-
-	if house.unasked > 0 {
-		var names []string
-		for _, x := range workers {
-			if x.unasked > 0 {
-				names = append(names, x.namespace+"/"+x.workload)
-			}
-		}
-		fmt.Fprintf(out, "\n%s of housework %s for nothing, so the scheduler counts the work as free\nand evicts it first when memory runs short: %s.\nGive them requests from what they use.\n",
-			plural(house.unasked, "container"), verb(house.unasked, "asks", "ask"), listFew(names, 6))
+	if p.house.unasked > 0 {
+		p.unasked()
 	}
 	if len(h.Rounds) > 0 {
-		fmt.Fprintln(out, "\nCronJobs over a day (schedule × how long finished runs took × what a run asks for):")
-		for i, r := range h.Rounds {
-			if i == top {
-				fmt.Fprintf(out, "  and %s more\n", plural(len(h.Rounds)-top, "CronJob"))
-				break
-			}
-			fmt.Fprintf(out, "  %s runs %s a day for about %s, which is like %s CPU and %s around the clock\n",
-				r.name, plural(r.perDay, "time"), r.duration.Round(time.Second), cores(r.average.cpu), formatMemory(r.average.mem))
-		}
+		p.rounds()
 	}
 	if h.Ambiguous > 0 {
 		fmt.Fprintf(out, "\n%s share a pod and nothing says which one is the helper; I counted them as\nthe services' own. The annotation %s names the main one.\n",
 			plural(h.Ambiguous, "container"), defaultContainerAnnotation)
+	}
+}
+
+// bigger orders workers by what is known of them: use when it is measured,
+// requests otherwise.
+func (p *houseworkPage) bigger(a, b *worker) bool {
+	x, y := a.requested, b.requested
+	if p.measured {
+		x, y = a.used, b.used
+	}
+	switch {
+	case x.cpu != y.cpu:
+		return x.cpu > y.cpu
+	case x.mem != y.mem:
+		return x.mem > y.mem
+	}
+	return a.namespace+"/"+a.workload < b.namespace+"/"+b.workload
+}
+
+// shares prints each chore's part of everything that runs.
+func (p *houseworkPage) shares() {
+	line := func(w io.Writer, name string, t tally) {
+		used := "-\t-\t-\t-"
+		if p.measured {
+			used = fmt.Sprintf("%s\t%s\t%s\t%s", cores(t.used.cpu), percent(t.used.cpu, p.all.used.cpu),
+				formatMemory(t.used.mem), percent(t.used.mem, p.all.used.mem))
+		}
+		fmt.Fprintf(w, "%s\t%d\t%s\t%s\t%s\t%s\t%s\t\n", name, t.containers,
+			cores(t.requested.cpu), percent(t.requested.cpu, p.all.requested.cpu),
+			formatMemory(t.requested.mem), percent(t.requested.mem, p.all.requested.mem), used)
+	}
+	table(p.out, tabwriter.AlignRight, func(w io.Writer) {
+		fmt.Fprintln(w, "\tCONTAINERS\tCPU ASKED\t\tMEMORY ASKED\t\tCPU USED\t\tMEMORY USED\t\t")
+		for c, t := range p.h.Chores {
+			if t.containers > 0 && chore(c) != paidWork {
+				line(w, choreNames[c], t)
+			}
+		}
+		line(w, "Housework in all", p.house)
+		line(w, choreNames[paidWork], p.h.Chores[paidWork])
+	})
+}
+
+func (p *houseworkPage) whoDoesIt() {
+	fmt.Fprintln(p.out, "\nWho does it:")
+	as := [...]string{"system", "daemonset", "cronjob", "sidecar", "reserved room"}
+	table(p.out, 0, func(w io.Writer) {
+		fmt.Fprintln(w, "  NAMESPACE\tWORKLOAD\tAS\tPODS\tCPU ASKED\tCPU USED\tMEMORY ASKED\tMEMORY USED")
+		for _, x := range p.workers[:min(p.top, len(p.workers))] {
+			usedCPU, usedMem := "-", "-"
+			if p.measured {
+				usedCPU, usedMem = cores(x.used.cpu), formatMemory(x.used.mem)
+			}
+			fmt.Fprintf(w, "  %s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\n", x.namespace, x.workload, as[x.chore], x.pods,
+				askedOrNothing(cores(x.requested.cpu), x.requested.cpu), usedCPU,
+				askedOrNothing(formatMemory(x.requested.mem), x.requested.mem), usedMem)
+		}
+	})
+	if n := len(p.workers) - p.top; n > 0 {
+		fmt.Fprintf(p.out, "  and %s (--top %d shows all)\n", plural(n, "more workload"), len(p.workers))
+	}
+}
+
+// unasked names the housework without requests.
+func (p *houseworkPage) unasked() {
+	var names []string
+	for _, x := range p.workers {
+		if x.unasked > 0 {
+			names = append(names, x.namespace+"/"+x.workload)
+		}
+	}
+	n := p.house.unasked
+	fmt.Fprintf(p.out, "\n%s of housework %s for nothing, so the scheduler counts the work as free\nand evicts it first when memory runs short: %s.\nGive them requests from what they use.\n",
+		plural(n, "container"), verb(n, "asks", "ask"), listFew(names, 6))
+}
+
+func (p *houseworkPage) rounds() {
+	fmt.Fprintln(p.out, "\nCronJobs over a day (schedule × how long finished runs took × what a run asks for):")
+	for i, r := range p.h.Rounds {
+		if i == p.top {
+			fmt.Fprintf(p.out, "  and %s more\n", plural(len(p.h.Rounds)-p.top, "CronJob"))
+			break
+		}
+		fmt.Fprintf(p.out, "  %s runs %s a day for about %s, which is like %s CPU and %s around the clock\n",
+			r.name, plural(r.perDay, "time"), r.duration.Round(time.Second), cores(r.average.cpu), formatMemory(r.average.mem))
 	}
 }
 

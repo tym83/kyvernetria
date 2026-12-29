@@ -352,7 +352,8 @@ follow new releases:
 - `kubernetes/overlay/` holds the new code: the admission plugins, the
   scheduler plugin, the controllers, `kyvctl`, and shared packages.
 - `kubernetes/patches/` holds the small edits to upstream files that wire the
-  new code in and change defaults. The same series applies to both alleles.
+  new code in and change defaults. The same series applies to both alleles;
+  `1.37/` adds a helper that 1.38 already has.
 - `hack/apply.sh <kubernetes-checkout>` turns an upstream tree into a
   Kyvernetria tree.
 - `hack/update-test-expectations.sh <tree>` updates upstream unit tests that

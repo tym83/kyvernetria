@@ -21,15 +21,14 @@ import (
 	"strings"
 	"testing"
 
-	v1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/kubernetes/pkg/scheduler/framework"
 )
 
 func TestKyvernetriaSchedulingMessage(t *testing.T) {
 	const upstream = "0/3 nodes are available: 3 Insufficient cpu."
 	noRoom := &framework.FitError{NumAllNodes: 3, Diagnosis: framework.Diagnosis{PreFilterMsg: "Insufficient cpu"}}
-	pending := &v1.Pod{ObjectMeta: metav1.ObjectMeta{Namespace: "shop", Name: "api"}}
+	pending := &corev1.Pod{Namespace: "shop", Name: "api"}
 	running := pending.DeepCopy()
 	running.Spec.NodeName = "node-1" // a deferred in-place resize being retried
 

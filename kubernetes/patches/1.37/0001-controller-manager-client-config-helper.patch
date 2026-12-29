@@ -1,0 +1,21 @@
+diff --git a/cmd/kube-controller-manager/app/controllermanager.go b/cmd/kube-controller-manager/app/controllermanager.go
+--- a/cmd/kube-controller-manager/app/controllermanager.go
++++ b/cmd/kube-controller-manager/app/controllermanager.go
+@@ -515,6 +515,17 @@
+ 	return config, nil
+ }
+ 
++// clientConfig returns the client config builder would use for name, for the
++// client types the builder cannot construct itself. Kyvernetria: 1.38 has it,
++// so the overlay can use the same call in both minors.
++func clientConfig(builder clientbuilder.ControllerClientBuilder, name string) (*restclient.Config, error) {
++	config, err := builder.Config(name)
++	if err != nil {
++		return nil, fmt.Errorf("failed to create Kubernetes client config for %q: %w", name, err)
++	}
++	return config, nil
++}
++
+ // NewClient is a shortcut for ClientBuilder.Client. It wraps the error with an additional message.
+ func (c ControllerContext) NewClient(name string) (kubernetes.Interface, error) {
+ 	client, err := c.ClientBuilder.Client(name)

@@ -13,6 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+
 // Package voices is the collection of women's voices kyvctl carries: short
 // retold stories and fragments, each with its sources, and the statistics
 // they stand next to. The data is docs/voices in the Kyvernetria
@@ -112,7 +113,10 @@ func (r *StatRef) UnmarshalJSON(b []byte) error {
 	type plain StatRef
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.DisallowUnknownFields()
-	return d.Decode((*plain)(r))
+	if err := d.Decode((*plain)(r)); err != nil {
+		return fmt.Errorf("want a statistic's ID or {id: ID}: %w", err)
+	}
+	return nil
 }
 
 // Voice is one woman's story, or a fragment of one.
@@ -166,7 +170,7 @@ type Collection struct {
 func Embedded() (*Collection, error) {
 	dir, err := fs.Sub(embedded, "collection")
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("open the collection: %w", err)
 	}
 	return Load(dir)
 }
@@ -177,12 +181,12 @@ func Load(fsys fs.FS) (*Collection, error) {
 	c := &Collection{Stats: map[string]Stat{}}
 	files, err := fs.Glob(fsys, "*.yaml")
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("list the voices: %w", err)
 	}
 	for _, name := range files {
 		raw, err := fs.ReadFile(fsys, name)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("read a voice: %w", err)
 		}
 		if name == statsFile {
 			var stats []Stat
@@ -263,6 +267,17 @@ func (c *Collection) voiceProblems(v *Voice) []string {
 	if v.Disputed {
 		missing("dispute_note", v.DisputeNote)
 	}
+	out = append(out, v.sourceProblems()...)
+	for _, ref := range v.Stats {
+		if _, ok := c.Stats[ref.ID]; !ok {
+			out = append(out, fmt.Sprintf("refers to statistic %q, which stats.yaml doesn't have", ref.ID))
+		}
+	}
+	return out
+}
+
+func (v *Voice) sourceProblems() []string {
+	var out []string
 	for i, s := range v.Sources {
 		if s.Title == "" {
 			out = append(out, fmt.Sprintf("source %d has no title", i+1))
@@ -282,11 +297,6 @@ func (c *Collection) voiceProblems(v *Voice) []string {
 		}
 	default:
 		out = append(out, fmt.Sprintf("kind is %q, want story or fragment", v.Kind))
-	}
-	for _, ref := range v.Stats {
-		if _, ok := c.Stats[ref.ID]; !ok {
-			out = append(out, fmt.Sprintf("refers to statistic %q, which stats.yaml doesn't have", ref.ID))
-		}
 	}
 	return out
 }

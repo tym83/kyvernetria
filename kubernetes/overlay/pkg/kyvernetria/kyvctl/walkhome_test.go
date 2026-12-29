@@ -18,13 +18,13 @@ package kyvctl
 import (
 	"bytes"
 	"context"
-	"fmt"
+	"errors"
 	"strings"
 	"testing"
 	"time"
 
 	appsv1 "k8s.io/api/apps/v1"
-	v1 "k8s.io/api/core/v1"
+	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
 	policyv1 "k8s.io/api/policy/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -37,18 +37,24 @@ import (
 	"k8s.io/kubernetes/pkg/kyvernetria"
 )
 
-func readyNode(name string) *v1.Node {
-	return &v1.Node{ObjectMeta: metav1.ObjectMeta{Name: name},
-		Status: v1.NodeStatus{Conditions: []v1.NodeCondition{{Type: v1.NodeReady, Status: v1.ConditionTrue}}}}
+func readyNode(name string) *corev1.Node {
+	return &corev1.Node{
+		Name:   name,
+		Status: corev1.NodeStatus{Conditions: []corev1.NodeCondition{{Type: corev1.NodeReady, Status: corev1.ConditionTrue}}},
+	}
 }
 
-func endpointSlice(service string, pods ...*v1.Pod) *discoveryv1.EndpointSlice {
-	s := &discoveryv1.EndpointSlice{ObjectMeta: metav1.ObjectMeta{Namespace: "shop", Name: service + "-1",
-		Labels: map[string]string{discoveryv1.LabelServiceName: service}}}
+func endpointSlice(service string, pods ...*corev1.Pod) *discoveryv1.EndpointSlice {
+	s := &discoveryv1.EndpointSlice{
+		Namespace: "shop", Name: service + "-1",
+		Labels: map[string]string{discoveryv1.LabelServiceName: service},
+	}
 	for _, p := range pods {
 		ready := podReady(p)
-		s.Endpoints = append(s.Endpoints, discoveryv1.Endpoint{TargetRef: &v1.ObjectReference{Kind: "Pod", UID: p.UID},
-			Conditions: discoveryv1.EndpointConditions{Ready: &ready}})
+		s.Endpoints = append(s.Endpoints, discoveryv1.Endpoint{
+			TargetRef:  &corev1.ObjectReference{Kind: "Pod", UID: p.UID},
+			Conditions: discoveryv1.EndpointConditions{Ready: &ready},
+		})
 	}
 	return s
 }
@@ -58,7 +64,7 @@ type village struct {
 	*fake.Clientset
 	evicted []string
 	// replace makes the replacement of an evicted pod; nil means none comes.
-	replace func(old *v1.Pod) *v1.Pod
+	replace func(old *corev1.Pod) *corev1.Pod
 	// refusals is how many evictions a budget refuses first.
 	refusals int
 	// unforced is false once an eviction asked for a grace period of its own.
@@ -66,13 +72,14 @@ type village struct {
 }
 
 func newVillage(t *testing.T, objects ...runtime.Object) *village {
+	t.Helper()
 	v := &village{Clientset: fake.NewClientset(objects...), unforced: true}
-	v.replace = func(old *v1.Pod) *v1.Pod {
+	v.replace = func(old *corev1.Pod) *corev1.Pod {
 		p := old.DeepCopy()
 		p.Name, p.UID, p.Spec.NodeName = old.Name+"-new", old.UID+"-new", "node-2"
 		return p
 	}
-	pods := v1.SchemeGroupVersion.WithResource("pods")
+	pods := corev1.SchemeGroupVersion.WithResource("pods")
 	v.PrependReactor("create", "pods", func(a clienttesting.Action) (bool, runtime.Object, error) {
 		if a.GetSubresource() != "eviction" {
 			return false, nil, nil
@@ -86,12 +93,12 @@ func newVillage(t *testing.T, objects ...runtime.Object) *village {
 		if err != nil {
 			return true, nil, err
 		}
-		old := obj.(*v1.Pod)
+		old := obj.(*corev1.Pod)
 		if e.DeleteOptions.GracePeriodSeconds != nil {
 			v.unforced = false
 		}
 		if *e.DeleteOptions.Preconditions.UID != old.UID {
-			return true, nil, apierrors.NewConflict(v1.Resource("pods"), e.Name, fmt.Errorf("another pod"))
+			return true, nil, apierrors.NewConflict(corev1.Resource("pods"), e.Name, errors.New("another pod"))
 		}
 		v.evicted = append(v.evicted, e.Name)
 		if err := v.Tracker().Delete(pods, e.Namespace, e.Name); err != nil {
@@ -136,9 +143,9 @@ func TestWalkHome(t *testing.T) {
 	a := runningPod("shop", "a", "StatefulSet", "a")
 	b := runningPod("shop", "b", "StatefulSet", "b")
 	unwell := runningPod("shop", "0-unwell", "StatefulSet", "unwell")
-	unwell.Status.Conditions[0].Status = v1.ConditionFalse
+	unwell.Status.Conditions[0].Status = corev1.ConditionFalse
 	mirror := runningPod("kube-system", "etcd", "Node", "node-1")
-	mirror.Annotations = map[string]string{v1.MirrorPodAnnotationKey: "x"}
+	mirror.Annotations = map[string]string{corev1.MirrorPodAnnotationKey: "x"}
 	elsewhere := runningPod("shop", "elsewhere", "StatefulSet", "c")
 	elsewhere.Spec.NodeName = "node-2"
 
@@ -161,9 +168,9 @@ func TestWalkHome(t *testing.T) {
 	})
 	// A replacement of a pod that wasn't well may well be Ready.
 	replace := v.replace
-	v.replace = func(old *v1.Pod) *v1.Pod {
+	v.replace = func(old *corev1.Pod) *corev1.Pod {
 		p := replace(old)
-		p.Status.Conditions = []v1.PodCondition{{Type: v1.PodReady, Status: v1.ConditionTrue}}
+		p.Status.Conditions = []corev1.PodCondition{{Type: corev1.PodReady, Status: corev1.ConditionTrue}}
 		return p
 	}
 
@@ -191,11 +198,11 @@ func TestWalkHomeStopsWhenSomeoneDoesNotArrive(t *testing.T) {
 	a, b, c := runningPod("shop", "a", "StatefulSet", "a"), runningPod("shop", "b", "StatefulSet", "b"), runningPod("shop", "c", "StatefulSet", "c")
 	v := newVillage(t, readyNode("node-1"), readyNode("node-2"), &a, &b, &c)
 	replace := v.replace
-	v.replace = func(old *v1.Pod) *v1.Pod {
+	v.replace = func(old *corev1.Pod) *corev1.Pod {
 		p := replace(old)
 		if old.Name == "b" {
 			p.Spec.NodeName = ""
-			p.Status.Conditions = []v1.PodCondition{{Type: v1.PodScheduled, Status: v1.ConditionFalse, Message: "0/2 nodes are available: 1 Insufficient cpu."}}
+			p.Status.Conditions = []corev1.PodCondition{{Type: corev1.PodScheduled, Status: corev1.ConditionFalse, Message: "0/2 nodes are available: 1 Insufficient cpu."}}
 		}
 		return p
 	}
@@ -205,8 +212,10 @@ func TestWalkHomeStopsWhenSomeoneDoesNotArrive(t *testing.T) {
 	if err == nil {
 		t.Fatalf("no error:\n%s", out)
 	}
-	for _, want := range []string{"I stopped at shop/b: no word from it after 50ms", "1 Insufficient cpu", "1 of 3 are home",
-		"Not asked to leave: shop/c.", "kyvctl walkhome node/node-1 --delete-emptydir-data", "kyvctl uncordon node-1"} {
+	for _, want := range []string{
+		"I stopped at shop/b: no word from it after 50ms", "1 Insufficient cpu", "1 of 3 are home",
+		"Not asked to leave: shop/c.", "kyvctl walkhome node/node-1 --delete-emptydir-data", "kyvctl uncordon node-1",
+	} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("missing %q in:\n%v", want, err)
 		}
@@ -222,7 +231,7 @@ func TestWalkHomeStopsOnRequest(t *testing.T) {
 	closed.Spec.Unschedulable = true
 	v := newVillage(t, closed, readyNode("node-2"), &a)
 	ctx, cancel := context.WithCancel(context.Background())
-	v.replace = func(*v1.Pod) *v1.Pod { cancel(); return nil }
+	v.replace = func(*corev1.Pod) *corev1.Pod { cancel(); return nil }
 	w, _ := v.walk(time.Minute)
 	err := w.run(ctx)
 	if err == nil || !strings.Contains(err.Error(), "you asked me to stop") {
@@ -246,7 +255,7 @@ func TestWalkHomeBlockedByBudget(t *testing.T) {
 func TestWalkHomeRefusesToStart(t *testing.T) {
 	bare := runningPod("shop", "bare", "", "")
 	scratch := runningPod("shop", "scratch", "StatefulSet", "scratch")
-	scratch.Spec.Volumes = []v1.Volume{{Name: "tmp", VolumeSource: v1.VolumeSource{EmptyDir: &v1.EmptyDirVolumeSource{}}}}
+	scratch.Spec.Volumes = []corev1.Volume{{Name: "tmp", EmptyDir: &corev1.EmptyDirVolumeSource{}}}
 	fine := runningPod("shop", "fine", "StatefulSet", "fine")
 	closed := readyNode("node-2")
 	closed.Spec.Unschedulable = true
@@ -284,14 +293,14 @@ func TestWalkHomeJobsAndPlaceholders(t *testing.T) {
 	room := runningPod("shop", "room", "ReplicaSet", "room")
 	room.Labels[kyvernetria.PlacentaLabel] = "web"
 	v := newVillage(t, readyNode("node-1"), readyNode("node-2"), &job, &room)
-	v.replace = func(*v1.Pod) *v1.Pod { return nil }
+	v.replace = func(*corev1.Pod) *corev1.Pod { return nil }
 	gets := 0
 	v.PrependReactor("get", "pods", func(a clienttesting.Action) (bool, runtime.Object, error) {
 		if a.(clienttesting.GetAction).GetName() == "job" {
 			if gets++; gets == 3 {
 				done := job.DeepCopy()
-				done.Status.Phase = v1.PodSucceeded
-				if err := v.Tracker().Update(v1.SchemeGroupVersion.WithResource("pods"), done, "shop"); err != nil {
+				done.Status.Phase = corev1.PodSucceeded
+				if err := v.Tracker().Update(corev1.SchemeGroupVersion.WithResource("pods"), done, "shop"); err != nil {
 					t.Error(err)
 				}
 			}
@@ -314,8 +323,10 @@ func TestWalkHomeDryRun(t *testing.T) {
 	a, b := runningPod("shop", "a", "StatefulSet", "a"), runningPod("shop", "b", "StatefulSet", "b")
 	b.Labels["app"] = "b"
 	job := runningPod("shop", "job", "Job", "job")
-	pdb := &policyv1.PodDisruptionBudget{ObjectMeta: metav1.ObjectMeta{Namespace: "shop", Name: "keep-b"},
-		Spec: policyv1.PodDisruptionBudgetSpec{Selector: &metav1.LabelSelector{MatchLabels: map[string]string{"app": "b"}}}}
+	pdb := &policyv1.PodDisruptionBudget{
+		Namespace: "shop", Name: "keep-b",
+		Spec: policyv1.PodDisruptionBudgetSpec{Selector: &metav1.LabelSelector{MatchLabels: map[string]string{"app": "b"}}},
+	}
 	v := newVillage(t, readyNode("node-1"), readyNode("node-2"), &a, &b, &job, pdb, endpointSlice("a", &a))
 	w, out := v.walk(time.Second)
 	if err := w.rehearse(context.Background()); err != nil {
@@ -335,8 +346,10 @@ func TestWalkHomeDryRun(t *testing.T) {
 func TestArrivalFollowsTheDeployment(t *testing.T) {
 	yes := true
 	set := func(name string) *appsv1.ReplicaSet {
-		return &appsv1.ReplicaSet{ObjectMeta: metav1.ObjectMeta{Namespace: "shop", Name: name, UID: types.UID("shop/" + name),
-			OwnerReferences: []metav1.OwnerReference{{Kind: "Deployment", Name: "web", UID: "web", Controller: &yes}}}}
+		return &appsv1.ReplicaSet{
+			Namespace: "shop", Name: name, UID: types.UID("shop/" + name),
+			OwnerReferences: []metav1.OwnerReference{{Kind: "Deployment", Name: "web", UID: "web", Controller: &yes}},
+		}
 	}
 	old := runningPod("shop", "web-1-x", "ReplicaSet", "web-1")
 	next := runningPod("shop", "web-2-x", "ReplicaSet", "web-2") // a rollout began on the way

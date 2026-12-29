@@ -22,6 +22,8 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=hack/lib.sh
+source "${root}/hack/lib.sh"
 reset=false
 verify=false
 case "${1:-}" in
@@ -89,8 +91,9 @@ cp -R "${root}/kubernetes/overlay/." "${tree}/"
 if [ -d "${root}/docs/voices" ]; then
   find "${root}/docs/voices" -maxdepth 1 -name '*.yaml' -exec cp {} "${tree}/pkg/kyvernetria/voices/collection/" \;
 fi
-# The same patch series applies to every supported minor.
-for patch in "${root}"/kubernetes/patches/*.patch; do
+# The series applies to every supported minor; a directory named after a
+# minor holds what only that one needs, such as a helper from a later one.
+for patch in "${root}"/kubernetes/patches/*.patch "${root}/kubernetes/patches/$(tree_minor "${tree}")"/*.patch; do
   [ -e "${patch}" ] || continue
   git -C "${tree}" apply --whitespace=nowarn "${patch}" || {
     echo "patch $(basename "${patch}") does not apply to ${describe}" >&2

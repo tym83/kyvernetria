@@ -24,7 +24,7 @@ import (
 	"time"
 
 	batchv1 "k8s.io/api/batch/v1"
-	v1 "k8s.io/api/core/v1"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -33,27 +33,27 @@ import (
 	"k8s.io/kubernetes/pkg/kyvernetria"
 )
 
-func list(cpu, mem string) v1.ResourceList {
-	l := v1.ResourceList{}
+func list(cpu, mem string) corev1.ResourceList {
+	l := corev1.ResourceList{}
 	if cpu != "" {
-		l[v1.ResourceCPU] = resource.MustParse(cpu)
+		l[corev1.ResourceCPU] = resource.MustParse(cpu)
 	}
 	if mem != "" {
-		l[v1.ResourceMemory] = resource.MustParse(mem)
+		l[corev1.ResourceMemory] = resource.MustParse(mem)
 	}
 	return l
 }
 
-func container(name, image, cpu, mem, cpuLimit, memLimit string) v1.Container {
-	return v1.Container{Name: name, Image: image, Resources: v1.ResourceRequirements{Requests: list(cpu, mem), Limits: list(cpuLimit, memLimit)}}
+func container(name, image, cpu, mem, cpuLimit, memLimit string) corev1.Container {
+	return corev1.Container{Name: name, Image: image, Resources: corev1.ResourceRequirements{Requests: list(cpu, mem), Limits: list(cpuLimit, memLimit)}}
 }
 
 // runningPod is a Ready pod on node-1 controlled by kind/owner.
-func runningPod(ns, name, kind, owner string, containers ...v1.Container) v1.Pod {
-	p := v1.Pod{
-		ObjectMeta: metav1.ObjectMeta{Namespace: ns, Name: name, UID: types.UID(ns + "/" + name), Labels: map[string]string{}},
-		Spec:       v1.PodSpec{NodeName: "node-1", Containers: containers},
-		Status:     v1.PodStatus{Phase: v1.PodRunning, Conditions: []v1.PodCondition{{Type: v1.PodReady, Status: v1.ConditionTrue}}},
+func runningPod(ns, name, kind, owner string, containers ...corev1.Container) corev1.Pod {
+	p := corev1.Pod{
+		Namespace: ns, Name: name, UID: types.UID(ns + "/" + name), Labels: map[string]string{},
+		Spec:   corev1.PodSpec{NodeName: "node-1", Containers: containers},
+		Status: corev1.PodStatus{Phase: corev1.PodRunning, Conditions: []corev1.PodCondition{{Type: corev1.PodReady, Status: corev1.ConditionTrue}}},
 	}
 	if kind != "" {
 		yes := true
@@ -65,7 +65,7 @@ func runningPod(ns, name, kind, owner string, containers ...v1.Container) v1.Pod
 func TestWorkloadOf(t *testing.T) {
 	deployed := runningPod("shop", "api-7f9c8d6b5-x2kq4", "ReplicaSet", "api-7f9c8d6b5")
 	deployed.Labels["pod-template-hash"] = "7f9c8d6b5"
-	for want, p := range map[string]v1.Pod{
+	for want, p := range map[string]corev1.Pod{
 		"deploy/api":    deployed,
 		"rs/bare":       runningPod("shop", "bare-x2kq4", "ReplicaSet", "bare"),
 		"sts/db":        runningPod("shop", "db-0", "StatefulSet", "db"),
@@ -82,23 +82,23 @@ func TestWorkloadOf(t *testing.T) {
 
 func TestHousework(t *testing.T) {
 	now := time.Date(2026, 12, 29, 12, 0, 0, 0, time.UTC)
-	always := v1.ContainerRestartPolicyAlways
+	always := corev1.ContainerRestartPolicyAlways
 	native := container("mesh", "mesh", "20m", "32Mi", "", "")
 	native.RestartPolicy = &always
 	setup := container("setup", "setup", "2", "2Gi", "", "") // finished before the pod started
 
 	web := runningPod("shop", "web-1", "ReplicaSet", "web", container("web", "web", "100m", "128Mi", "", ""), container("envoy", "envoy", "30m", "32Mi", "", ""))
-	web.Spec.InitContainers = []v1.Container{setup, native}
+	web.Spec.InitContainers = []corev1.Container{setup, native}
 	annotated := runningPod("shop", "annotated", "StatefulSet", "annotated", container("db", "db", "100m", "", "", ""), container("backup", "backup", "10m", "", "", ""))
 	annotated.Annotations = map[string]string{defaultContainerAnnotation: "db"}
 	twins := runningPod("shop", "twins", "StatefulSet", "twins", container("a", "a", "10m", "", "", ""), container("b", "b", "10m", "", "", ""))
 	placeholder := runningPod("shop", "room", "ReplicaSet", "room", container("pause", "pause", "500m", "", "", ""))
 	placeholder.Labels[kyvernetria.PlacentaLabel] = "room"
 	finished := runningPod("shop", "done", "Job", "report-1", container("r", "r", "4", "", "", ""))
-	finished.Status.Phase = v1.PodSucceeded
+	finished.Status.Phase = corev1.PodSucceeded
 	pending := runningPod("shop", "pending", "ReplicaSet", "web", container("web", "web", "4", "", "", ""))
 	pending.Spec.NodeName = ""
-	pods := []v1.Pod{
+	pods := []corev1.Pod{
 		web, annotated, twins, placeholder, finished, pending,
 		runningPod("kube-system", "dns-1", "ReplicaSet", "dns", container("dns", "dns", "100m", "70Mi", "", "")),
 		runningPod("kube-system", "proxy-1", "DaemonSet", "proxy", container("proxy", "proxy", "", "", "", "")),
@@ -107,11 +107,13 @@ func TestHousework(t *testing.T) {
 		runningPod("shop", "migrate-x", "Job", "migrate", container("m", "m", "1", "", "", "")),
 	}
 	yes := true
-	cj := batchv1.CronJob{ObjectMeta: metav1.ObjectMeta{Namespace: "shop", Name: "report", UID: "cj"}, Spec: batchv1.CronJobSpec{Schedule: "*/10 * * * *"}}
-	cj.Spec.JobTemplate.Spec.Template.Spec.Containers = []v1.Container{container("r", "r", "200m", "64Mi", "", "")}
+	cj := batchv1.CronJob{Namespace: "shop", Name: "report", UID: "cj", Spec: batchv1.CronJobSpec{Schedule: "*/10 * * * *"}}
+	cj.Spec.JobTemplate.Spec.Template.Spec.Containers = []corev1.Container{container("r", "r", "200m", "64Mi", "", "")}
 	job := func(name string, took time.Duration) batchv1.Job {
-		j := batchv1.Job{ObjectMeta: metav1.ObjectMeta{Namespace: "shop", Name: name, UID: types.UID("shop/" + name),
-			OwnerReferences: []metav1.OwnerReference{{Kind: "CronJob", Name: "report", UID: "cj", Controller: &yes}}}}
+		j := batchv1.Job{
+			Namespace: "shop", Name: name, UID: types.UID("shop/" + name),
+			OwnerReferences: []metav1.OwnerReference{{Kind: "CronJob", Name: "report", UID: "cj", Controller: &yes}},
+		}
 		if took > 0 {
 			start, end := metav1.NewTime(now), metav1.NewTime(now.Add(took))
 			j.Status.StartTime, j.Status.CompletionTime = &start, &end
@@ -188,7 +190,7 @@ container_memory_usage_bytes{%[6]s} 1e6 %[1]d
 
 func TestCeiling(t *testing.T) {
 	t0 := time.Date(2026, 12, 29, 12, 0, 0, 0, time.UTC)
-	node := &v1.Node{ObjectMeta: metav1.ObjectMeta{Name: "node-1"}, Status: v1.NodeStatus{Capacity: list("4", "8Gi")}}
+	node := &corev1.Node{Name: "node-1", Status: corev1.NodeStatus{Capacity: list("4", "8Gi")}}
 	api := runningPod("shop", "api-1", "StatefulSet", "api", container("api", "api", "100m", "", "200m", ""))
 	free := runningPod("shop", "free-1", "StatefulSet", "free", container("free", "free", "100m", "", "", ""))
 	client := fake.NewClientset(node, &api, &free)
@@ -198,8 +200,8 @@ func TestCeiling(t *testing.T) {
 		r, err := WatchCeiling(context.Background(), client, "", time.Millisecond, func(_ context.Context, _ string) ([]byte, error) {
 			page := pages[min(n, len(pages)-1)]
 			n++
-			if strings.HasPrefix(page, "error: ") {
-				return nil, fmt.Errorf("%s", strings.TrimPrefix(page, "error: "))
+			if after, ok := strings.CutPrefix(page, "error: "); ok {
+				return nil, fmt.Errorf("%s", after)
 			}
 			return []byte(page), nil
 		})
@@ -222,8 +224,10 @@ func TestCeiling(t *testing.T) {
 	if h := r.Held[0]; h.throttled != 0.75 || h.used != 200 || h.idle != 3000 || !h.room {
 		t.Errorf("held: %+v", h)
 	}
-	for _, want := range []string{"75% of the time", "3 on node-1", "1 of 1 container with a CPU limit wanted more",
-		"kyvctl set resources sts/api -n shop -c api --limits=cpu=400m"} {
+	for _, want := range []string{
+		"75% of the time", "3 on node-1", "1 of 1 container with a CPU limit wanted more",
+		"kyvctl set resources sts/api -n shop -c api --limits=cpu=400m",
+	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in:\n%s", want, out)
 		}
@@ -265,16 +269,16 @@ func TestCeilingWithoutLimits(t *testing.T) {
 
 func TestPayGap(t *testing.T) {
 	const mi = 1 << 20
-	image := func(p v1.Pod, id string) v1.Pod {
+	image := func(p corev1.Pod, id string) corev1.Pod {
 		for _, c := range p.Spec.Containers {
-			p.Status.ContainerStatuses = append(p.Status.ContainerStatuses, v1.ContainerStatus{Name: c.Name, ImageID: id})
+			p.Status.ContainerStatuses = append(p.Status.ContainerStatuses, corev1.ContainerStatus{Name: c.Name, ImageID: id})
 		}
 		return p
 	}
 	told := container("api", "example.org/api:v1", "100m", "128Mi", "", "")
 	told.Args = []string{"--serve"}
 	other := container("api", "example.org/api:v1", "100m", "128Mi", "", "")
-	pods := []v1.Pod{
+	pods := []corev1.Pod{
 		image(runningPod("a", "east-0", "StatefulSet", "east", container("api", "example.org/api:v1", "500m", "128Mi", "1", "256Mi")), "example.org/api@sha256:1"),
 		image(runningPod("a", "east-1", "StatefulSet", "east", container("api", "example.org/api:v1", "500m", "128Mi", "1", "256Mi")), "example.org/api@sha256:1"),
 		// The same digest under another tag, less CPU, no CPU limit.
@@ -292,27 +296,29 @@ func TestPayGap(t *testing.T) {
 		"b/west-0": {"api": {120, 110 * mi}}, "a/busy-0": {"api": {900, 800 * mi}},
 		"a/one-0": {"w": {1, 5 * mi}}, "a/two-0": {"w": {4, 9 * mi}},
 	}
-	jobs := Jobs(pods, usage)
+	jobs := jobsOf(pods, usage)
 	if len(jobs) != 5 {
 		t.Fatalf("%d jobs, want 5: %+v", len(jobs), jobs)
 	}
-	gaps := PayGaps(jobs, 1.5)
+	gaps := payGaps(jobs, 1.5)
 	if len(gaps) != 1 || len(gaps[0].jobs) != 2 || gaps[0].gaps[0] != 0.8 || gaps[0].args {
 		t.Fatalf("gaps: %+v", gaps)
 	}
 	var out bytes.Buffer
 	renderPayGap(&out, gaps, len(jobs), 10)
-	for _, want := range []string{"example.org/api:v1: equal work, different pay",
-		"Gap: CPU request 80%, CPU limit set for some and not for others.", "1 gap among 5 containers measured"} {
+	for _, want := range []string{
+		"example.org/api:v1: equal work, different pay",
+		"Gap: CPU request 80%, CPU limit set for some and not for others.", "1 gap among 5 containers measured",
+	} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("missing %q in:\n%s", want, out.String())
 		}
 	}
 
 	// One image told to do two things.
-	two := []v1.Pod{runningPod("a", "x-0", "StatefulSet", "x", told), runningPod("a", "y-0", "StatefulSet", "y", other)}
+	two := []corev1.Pod{runningPod("a", "x-0", "StatefulSet", "x", told), runningPod("a", "y-0", "StatefulSet", "y", other)}
 	two[1].Spec.Containers[0].Resources.Requests = list("200m", "128Mi")
-	gaps = PayGaps(Jobs(two, map[string]podUsage{"a/x-0": {"api": {50, mi}}, "a/y-0": {"api": {50, mi}}}), 1.5)
+	gaps = payGaps(jobsOf(two, map[string]podUsage{"a/x-0": {"api": {50, mi}}, "a/y-0": {"api": {50, mi}}}), 1.5)
 	if len(gaps) != 1 || !gaps[0].args {
 		t.Errorf("different arguments aren't noticed: %+v", gaps)
 	}
@@ -320,7 +326,7 @@ func TestPayGap(t *testing.T) {
 	// A shell image running two scripts: two jobs, whatever they are given.
 	two[0].Spec.Containers[0].Command = []string{"sh", "-c", "sweep"}
 	two[1].Spec.Containers[0].Command = []string{"sh", "-c", "cook"}
-	if gaps = PayGaps(Jobs(two, map[string]podUsage{"a/x-0": {"api": {50, mi}}, "a/y-0": {"api": {50, mi}}}), 1.5); len(gaps) != 0 {
+	if gaps = payGaps(jobsOf(two, map[string]podUsage{"a/x-0": {"api": {50, mi}}, "a/y-0": {"api": {50, mi}}}), 1.5); len(gaps) != 0 {
 		t.Errorf("different programs are compared: %+v", gaps)
 	}
 

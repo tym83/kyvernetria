@@ -13,15 +13,16 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+
 package kyvctl
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math/rand/v2"
 	"strings"
-	"text/tabwriter"
 	"unicode"
 	"unicode/utf8"
 
@@ -33,7 +34,10 @@ import (
 )
 
 // errNoVoices explains a build without docs/voices.
-var errNoVoices = fmt.Errorf("this kyvctl was built without the voices collection (docs/voices), so there is nobody to hear yet")
+var errNoVoices = errors.New("this kyvctl was built without the voices collection (docs/voices), so there is nobody to hear yet")
+
+// outputJSON is what -o takes.
+const outputJSON = "json"
 
 // textWidth is where the text of a voice is wrapped.
 const textWidth = 78
@@ -65,7 +69,7 @@ func voicesCommand(streams genericiooptions.IOStreams, load func() (*voices.Coll
 			"the cluster's events.",
 		Example: "  kyvctl voices\n  kyvctl voices --theme safety\n  kyvctl voices list --country Japan\n  kyvctl voices list --region Africa\n  kyvctl voices show ID\n  kyvctl voices show ID -o json",
 		Args:    cobra.NoArgs,
-		Run: func(cmd *cobra.Command, args []string) {
+		Run: func(*cobra.Command, []string) {
 			cmdutil.CheckErr(func() error {
 				all, err := o.load(load)
 				if err != nil {
@@ -84,7 +88,7 @@ func voicesCommand(streams genericiooptions.IOStreams, load func() (*voices.Coll
 		Short:   "List the voices, narrowed by country, region, theme or kind",
 		Example: "  kyvctl voices list\n  kyvctl voices list --theme unpaid_work --kind story",
 		Args:    cobra.NoArgs,
-		Run: func(cmd *cobra.Command, args []string) {
+		Run: func(*cobra.Command, []string) {
 			cmdutil.CheckErr(func() error {
 				all, err := o.load(load)
 				if err != nil {
@@ -106,7 +110,7 @@ func voicesCommand(streams genericiooptions.IOStreams, load func() (*voices.Coll
 		Short:   "Show one voice with all of its sources",
 		Example: "  kyvctl voices show ID",
 		Args:    cobra.ExactArgs(1),
-		Run: func(cmd *cobra.Command, args []string) {
+		Run: func(_ *cobra.Command, args []string) {
 			cmdutil.CheckErr(func() error {
 				all, err := o.load(load)
 				if err != nil {
@@ -124,7 +128,7 @@ func voicesCommand(streams genericiooptions.IOStreams, load func() (*voices.Coll
 }
 
 func (o *voicesOptions) load(load func() (*voices.Collection, error)) (*voices.Collection, error) {
-	if o.output != "" && o.output != "json" {
+	if o.output != "" && o.output != outputJSON {
 		return nil, fmt.Errorf("--output can be json, not %q", o.output)
 	}
 	if k := strings.ToLower(o.filter.Kind); k != "" && k != voices.KindStory && k != voices.KindFragment {
@@ -161,11 +165,14 @@ func writeJSON(out io.Writer, v any) error {
 	e := json.NewEncoder(out)
 	e.SetIndent("", "  ")
 	e.SetEscapeHTML(false)
-	return e.Encode(v)
+	if err := e.Encode(v); err != nil {
+		return fmt.Errorf("can't write JSON: %w", err)
+	}
+	return nil
 }
 
 func (o *voicesOptions) renderList(out io.Writer, found []voices.Voice) error {
-	if o.output == "json" {
+	if o.output == outputJSON {
 		if found == nil {
 			found = []voices.Voice{}
 		}
@@ -174,20 +181,18 @@ func (o *voicesOptions) renderList(out io.Writer, found []voices.Voice) error {
 	if len(found) == 0 {
 		return noMatch(o.filter)
 	}
-	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(w, "ID\tKIND\tPERSON\tCOUNTRY\tERA\tTHEMES")
-	for _, v := range found {
-		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\n", v.ID, v.Kind, v.Person, v.Country, orDefault(string(v.Era), "-"), strings.Join(v.Themes, ","))
-	}
-	if err := w.Flush(); err != nil {
-		return err
-	}
+	table(out, 0, func(w io.Writer) {
+		fmt.Fprintln(w, "ID\tKIND\tPERSON\tCOUNTRY\tERA\tTHEMES")
+		for _, v := range found {
+			fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\n", v.ID, v.Kind, v.Person, v.Country, orDefault(string(v.Era), "-"), strings.Join(v.Themes, ","))
+		}
+	})
 	fmt.Fprintf(out, "\n%s. Hear one: kyvctl voices show ID\n", plural(len(found), "voice"))
 	return nil
 }
 
 func (o *voicesOptions) renderOne(out io.Writer, all *voices.Collection, v voices.Voice) error {
-	if o.output == "json" {
+	if o.output == outputJSON {
 		return writeJSON(out, voiceJSON{Voice: v, Stats: all.StatsOf(v)})
 	}
 	renderVoice(out, v)
@@ -279,7 +284,7 @@ func citation(s voices.Source) string {
 // paragraphs splits a text on blank lines.
 func paragraphs(text string) []string {
 	var out []string
-	for _, p := range strings.Split(strings.TrimSpace(text), "\n\n") {
+	for p := range strings.SplitSeq(strings.TrimSpace(text), "\n\n") {
 		if p = strings.TrimSpace(p); p != "" {
 			out = append(out, p)
 		}
@@ -312,7 +317,7 @@ func wrap(p, indent string) string {
 	var b strings.Builder
 	line := first
 	empty := true
-	for _, w := range strings.Fields(p) {
+	for w := range strings.FieldsSeq(p) {
 		if !empty && columns(line)+1+columns(w) > textWidth {
 			b.WriteString(line + "\n")
 			line, empty = indent, true

@@ -22,7 +22,7 @@ import (
 	"testing/fstest"
 )
 
-func load(t *testing.T, dir string) *Collection {
+func mustLoad(t *testing.T, dir string) *Collection {
 	t.Helper()
 	c, err := Load(os.DirFS(dir))
 	if err != nil {
@@ -58,7 +58,7 @@ func TestEmbeddedCollectionIsValid(t *testing.T) {
 }
 
 func TestLoad(t *testing.T) {
-	c := load(t, "testdata/good")
+	c := mustLoad(t, "testdata/good")
 	if err := c.Validate(); err != nil {
 		t.Errorf("the good fixtures are refused: %v", err)
 	}
@@ -88,7 +88,7 @@ func TestLoadRefuses(t *testing.T) {
 }
 
 func TestValidateRefuses(t *testing.T) {
-	err := load(t, "testdata/bad").Validate()
+	err := mustLoad(t, "testdata/bad").Validate()
 	if err == nil {
 		t.Fatal("the bad fixtures pass")
 	}
@@ -132,7 +132,7 @@ func TestWellSourced(t *testing.T) {
 }
 
 func TestMatchingAndCompanion(t *testing.T) {
-	c := load(t, "testdata/good")
+	c := mustLoad(t, "testdata/good")
 	for f, want := range map[Filter]int{
 		{}:                                     2,
 		{Country: "testland"}:                  1,
@@ -185,8 +185,10 @@ func TestCompanionPrefersAFigureOnTheTheme(t *testing.T) {
 }
 
 func TestQuoteRules(t *testing.T) {
-	voice := Voice{ID: "x", Kind: KindFragment, Person: "X", Country: "Y", Title: "Z", Text: "T", Tone: "joy",
-		Themes: []string{"work"}, Sources: []Source{{Title: "S"}}, QuoteLicense: "public domain"}
+	voice := Voice{
+		ID: "x", Kind: KindFragment, Person: "X", Country: "Y", Title: "Z", Text: "T", Tone: "joy",
+		Themes: []string{"work"}, Sources: []Source{{Title: "S"}}, QuoteLicense: "public domain",
+	}
 	for want, change := range map[string]func(*Voice){
 		"":                                      func(v *Voice) { v.Quote = strings.Repeat("word ", 25) },
 		"quote has 26 words, want at most 25":   func(v *Voice) { v.Quote = strings.Repeat("word ", 26) },

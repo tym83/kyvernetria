@@ -13,15 +13,18 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+
 package kyvctl
 
 import (
 	"context"
 	"fmt"
+	"io"
 	"strings"
+	"text/tabwriter"
 
 	"github.com/spf13/cobra"
-	v1 "k8s.io/api/core/v1"
+	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -34,6 +37,14 @@ import (
 // walkhome are named after women's social experience, not biology; see
 // "Social experience" in docs/RESEARCH.md.
 
+// Kinds of controllers and owners.
+const (
+	kindNode        = "Node"
+	kindReplicaSet  = "ReplicaSet"
+	kindStatefulSet = "StatefulSet"
+	kindDaemonSet   = "DaemonSet"
+)
+
 // amount is CPU in millicores and memory in bytes.
 type amount struct{ cpu, mem int64 }
 
@@ -42,7 +53,7 @@ func (a *amount) add(b amount) {
 	a.mem += b.mem
 }
 
-func amountOf(l v1.ResourceList) amount {
+func amountOf(l corev1.ResourceList) amount {
 	return amount{cpu: l.Cpu().MilliValue(), mem: l.Memory().Value()}
 }
 
@@ -80,7 +91,7 @@ func usageByPod(ctx context.Context, metrics metricsclient.Interface, ns string)
 // experienceClients are the clients the read-only commands need. The
 // metrics client is nil when it can't be built.
 func experienceClients(f cmdutil.Factory) (kubernetes.Interface, metricsclient.Interface, error) {
-	kube, err := f.KubernetesClientSet()
+	kube, err := clusterClient(f)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -93,26 +104,68 @@ func experienceClients(f cmdutil.Factory) (kubernetes.Interface, metricsclient.I
 	return kube, metrics, nil
 }
 
-// scope is the namespace a command looks at: "" with -A.
-func scope(f cmdutil.Factory, all bool) (string, error) {
-	if all {
+// scope is where a command looks: the current namespace, or everywhere
+// with -A.
+type scope struct{ all bool }
+
+func (s *scope) addFlag(c *cobra.Command) {
+	c.Flags().BoolVarP(&s.all, "all-namespaces", "A", false, "Look at every namespace")
+}
+
+// namespace is "" for every namespace.
+func (s *scope) namespace(f cmdutil.Factory) (string, error) {
+	if s.all {
 		return metav1.NamespaceAll, nil
 	}
 	ns, _, err := f.ToRawKubeConfigLoader().Namespace()
-	return ns, err
+	if err != nil {
+		return "", failed("tell the current namespace", err)
+	}
+	return ns, nil
 }
 
-func addAllNamespacesFlag(c *cobra.Command, all *bool) {
-	c.Flags().BoolVarP(all, "all-namespaces", "A", false, "Look at every namespace")
+// requestError is a request that failed, with what it was for. Its text
+// keeps kubectl's wording of the cause, which wrapping alone would lose.
+type requestError struct {
+	doing string
+	cause error
 }
 
-// eachPod pages through the pods of ns that match fieldSelector.
-func eachPod(ctx context.Context, client kubernetes.Interface, ns, fieldSelector string, fn func(*v1.Pod)) error {
-	opts := metav1.ListOptions{FieldSelector: fieldSelector, Limit: pageSize}
+func failed(doing string, cause error) error { return &requestError{doing, cause} }
+
+func (e *requestError) Error() string {
+	said, ok := cmdutil.StandardErrorMessage(e.cause)
+	if !ok {
+		said = e.cause.Error()
+	}
+	return "couldn't " + e.doing + ": " + strings.TrimPrefix(said, "error: ")
+}
+
+func (e *requestError) Unwrap() error { return e.cause }
+
+func clusterClient(f cmdutil.Factory) (kubernetes.Interface, error) {
+	client, err := f.KubernetesClientSet()
+	if err != nil {
+		return nil, failed("connect to the cluster", err)
+	}
+	return client, nil
+}
+
+// table prints rows in aligned columns. Like every other print to the
+// terminal here, it doesn't report a terminal that is gone.
+func table(out io.Writer, flags uint, rows func(io.Writer)) {
+	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', flags)
+	rows(w)
+	_ = w.Flush()
+}
+
+// eachPod pages through the pods of ns ("" for all).
+func eachPod(ctx context.Context, client kubernetes.Interface, ns string, fn func(*corev1.Pod)) error {
+	opts := metav1.ListOptions{Limit: pageSize}
 	for {
 		list, err := client.CoreV1().Pods(ns).List(ctx, opts)
 		if err != nil {
-			return err
+			return failed("list pods", err)
 		}
 		for i := range list.Items {
 			fn(&list.Items[i])
@@ -126,33 +179,33 @@ func eachPod(ctx context.Context, client kubernetes.Interface, ns, fieldSelector
 // workloadOf names the workload a pod belongs to as TYPE/NAME, the way
 // kubectl takes it: the Deployment rather than its ReplicaSet. Static and
 // bare pods are their own workload.
-func workloadOf(p *v1.Pod) string {
+func workloadOf(p *corev1.Pod) string {
 	owner := metav1.GetControllerOf(p)
 	switch {
-	case owner == nil || owner.Kind == "Node":
+	case owner == nil || owner.Kind == kindNode:
 		return "pod/" + p.Name
-	case owner.Kind == "ReplicaSet":
+	case owner.Kind == kindReplicaSet:
 		if hash := p.Labels["pod-template-hash"]; hash != "" {
 			return "deploy/" + strings.TrimSuffix(owner.Name, "-"+hash)
 		}
 		return "rs/" + owner.Name
-	case owner.Kind == "StatefulSet":
+	case owner.Kind == kindStatefulSet:
 		return "sts/" + owner.Name
-	case owner.Kind == "DaemonSet":
+	case owner.Kind == kindDaemonSet:
 		return "ds/" + owner.Name
 	}
 	return strings.ToLower(owner.Kind) + "/" + owner.Name
 }
 
 // runs reports whether a pod holds its requests on a node now.
-func runs(p *v1.Pod) bool {
-	return p.Spec.NodeName != "" && p.Status.Phase != v1.PodSucceeded && p.Status.Phase != v1.PodFailed
+func runs(p *corev1.Pod) bool {
+	return p.Spec.NodeName != "" && p.Status.Phase != corev1.PodSucceeded && p.Status.Phase != corev1.PodFailed
 }
 
 // isSidecar reports whether an init container is a native sidecar: it
 // starts with the init containers and keeps running beside the others.
-func isSidecar(c *v1.Container) bool {
-	return c.RestartPolicy != nil && *c.RestartPolicy == v1.ContainerRestartPolicyAlways
+func isSidecar(c *corev1.Container) bool {
+	return c.RestartPolicy != nil && *c.RestartPolicy == corev1.ContainerRestartPolicyAlways
 }
 
 func percent(part, whole int64) string {
@@ -166,12 +219,12 @@ func percent(part, whole int64) string {
 	return fmt.Sprintf("%.0f%%", p)
 }
 
-func quantityOrNone(l v1.ResourceList, name v1.ResourceName) string {
+func quantityOrNone(l corev1.ResourceList, name corev1.ResourceName) string {
 	q, ok := l[name]
 	if !ok {
 		return "none"
 	}
-	if name == v1.ResourceMemory {
+	if name == corev1.ResourceMemory {
 		return formatMemory(q.Value())
 	}
 	return q.String()

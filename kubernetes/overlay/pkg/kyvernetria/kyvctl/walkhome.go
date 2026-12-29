@@ -13,6 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+
 package kyvctl
 
 import (
@@ -28,7 +29,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	v1 "k8s.io/api/core/v1"
+	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
 	policyv1 "k8s.io/api/policy/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -86,9 +87,9 @@ func newWalkHomeCommand(f cmdutil.Factory, streams genericiooptions.IOStreams) *
 				return err
 			}
 			if w.timeout <= 0 {
-				return fmt.Errorf("--timeout must be positive")
+				return errors.New("--timeout must be positive")
 			}
-			if w.client, err = f.KubernetesClientSet(); err != nil {
+			if w.client, err = clusterClient(f); err != nil {
 				return err
 			}
 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
@@ -113,28 +114,31 @@ func nodeName(target string) (string, error) {
 	if !ok {
 		return target, nil
 	}
-	if normalizeKind(kind) != "Node" || name == "" {
+	if normalizeKind(kind) != kindNode || name == "" {
 		return "", fmt.Errorf("walkhome takes a node, for example node/worker-1, not %q", target)
 	}
 	return name, nil
 }
 
+// fieldManager owns the fields walkhome changes.
+const fieldManager = "kyvctl"
+
 // plan is who leaves, in order: pods that are well first, so that one that
 // isn't can't keep the others waiting, then Job pods, which only finish.
 type plan struct {
-	node   *v1.Node
-	leave  []v1.Pod
-	finish []v1.Pod
+	node   *corev1.Node
+	leave  []corev1.Pod
+	finish []corev1.Pod
 }
 
 func (w *walk) plan(ctx context.Context) (*plan, error) {
 	node, err := w.client.CoreV1().Nodes().Get(ctx, w.node, metav1.GetOptions{})
 	if err != nil {
-		return nil, err
+		return nil, failed("read the node", err)
 	}
 	nodes, err := w.client.CoreV1().Nodes().List(ctx, metav1.ListOptions{})
 	if err != nil {
-		return nil, err
+		return nil, failed("list nodes", err)
 	}
 	elsewhere := false
 	for i := range nodes.Items {
@@ -142,8 +146,10 @@ func (w *walk) plan(ctx context.Context) (*plan, error) {
 		elsewhere = elsewhere || n.Name != w.node && !n.Spec.Unschedulable && nodeReady(n)
 	}
 	// The same rules about what may leave as kubectl drain, without --force.
-	h := &drain.Helper{Ctx: ctx, Client: w.client, GracePeriodSeconds: -1, IgnoreAllDaemonSets: true,
-		DeleteEmptyDirData: w.deleteLocal, ChunkSize: pageSize, Out: io.Discard, ErrOut: io.Discard}
+	h := &drain.Helper{
+		Ctx: ctx, Client: w.client, GracePeriodSeconds: -1, IgnoreAllDaemonSets: true,
+		DeleteEmptyDirData: w.deleteLocal, ChunkSize: pageSize, Out: io.Discard, ErrOut: io.Discard,
+	}
 	list, errs := h.GetPodsForDeletion(w.node)
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("nobody has left %s yet, because some couldn't arrive anywhere: %s", w.node,
@@ -163,7 +169,7 @@ func (w *walk) plan(ctx context.Context) (*plan, error) {
 	if len(p.leave) > 0 && !elsewhere {
 		return nil, fmt.Errorf("nobody has left %s yet: no other node is Ready and open to new pods", w.node)
 	}
-	for _, pods := range [][]v1.Pod{p.leave, p.finish} {
+	for _, pods := range [][]corev1.Pod{p.leave, p.finish} {
 		sort.SliceStable(pods, func(i, j int) bool {
 			if a, b := podReady(&pods[i]), podReady(&pods[j]); a != b {
 				return a
@@ -174,16 +180,16 @@ func (w *walk) plan(ctx context.Context) (*plan, error) {
 	return p, nil
 }
 
-func nodeReady(n *v1.Node) bool {
+func nodeReady(n *corev1.Node) bool {
 	for _, c := range n.Status.Conditions {
-		if c.Type == v1.NodeReady {
-			return c.Status == v1.ConditionTrue
+		if c.Type == corev1.NodeReady {
+			return c.Status == corev1.ConditionTrue
 		}
 	}
 	return false
 }
 
-func fullName(p *v1.Pod) string { return p.Namespace + "/" + p.Name }
+func fullName(p *corev1.Pod) string { return p.Namespace + "/" + p.Name }
 
 // rehearse says what run would do.
 func (w *walk) rehearse(ctx context.Context) error {
@@ -231,10 +237,10 @@ func (w *walk) rehearse(ctx context.Context) error {
 
 // tightBudget names a PodDisruptionBudget over the pod that allows no
 // disruption now.
-func (w *walk) tightBudget(ctx context.Context, pod *v1.Pod) (string, error) {
+func (w *walk) tightBudget(ctx context.Context, pod *corev1.Pod) (string, error) {
 	list, err := w.client.PolicyV1().PodDisruptionBudgets(pod.Namespace).List(ctx, metav1.ListOptions{})
 	if err != nil {
-		return "", err
+		return "", failed("list PodDisruptionBudgets", err)
 	}
 	for i := range list.Items {
 		pdb := &list.Items[i]
@@ -246,7 +252,7 @@ func (w *walk) tightBudget(ctx context.Context, pod *v1.Pod) (string, error) {
 	return "", nil
 }
 
-func names(pods []v1.Pod) string {
+func names(pods []corev1.Pod) string {
 	out := make([]string, len(pods))
 	for i := range pods {
 		out[i] = fullName(&pods[i])
@@ -263,15 +269,15 @@ func (w *walk) run(ctx context.Context) error {
 	w.alreadyClosed = p.node.Spec.Unschedulable
 	if !w.alreadyClosed {
 		patch := []byte(`{"spec":{"unschedulable":true}}`)
-		if _, err := w.client.CoreV1().Nodes().Patch(ctx, w.node, types.StrategicMergePatchType, patch, metav1.PatchOptions{FieldManager: "kyvctl"}); err != nil {
-			return err
+		if _, err := w.client.CoreV1().Nodes().Patch(ctx, w.node, types.StrategicMergePatchType, patch, metav1.PatchOptions{FieldManager: fieldManager}); err != nil {
+			return failed("cordon "+w.node, err)
 		}
 		fmt.Fprintf(w.out, "%s is cordoned: nobody new comes in.\n", w.node)
 	}
 	if len(p.leave) > 0 {
 		fmt.Fprintf(w.out, "%s to walk home, one at a time.\n", capitalize(plural(len(p.leave), "pod")))
 	}
-	var left []v1.Pod
+	var left []corev1.Pod
 	for i := range p.leave {
 		pod := &p.leave[i]
 		fmt.Fprintf(w.out, "\n[%d/%d] %s\n", i+1, len(p.leave), fullName(pod))
@@ -292,7 +298,7 @@ func (w *walk) run(ctx context.Context) error {
 }
 
 // stopped says where the walk ended and what to do about it.
-func (w *walk) stopped(p *plan, done int, pod *v1.Pod, cause error) error {
+func (w *walk) stopped(p *plan, done int, pod *corev1.Pod, cause error) error {
 	why := cause.Error()
 	if errors.Is(cause, context.Canceled) {
 		why = "you asked me to stop"
@@ -307,13 +313,13 @@ func (w *walk) stopped(p *plan, done int, pod *v1.Pod, cause error) error {
 		msg += " --delete-emptydir-data"
 	}
 	if !w.alreadyClosed {
-		msg += fmt.Sprintf("\nTo call it off: kyvctl uncordon %s", w.node)
+		msg += "\nTo call it off: kyvctl uncordon " + w.node
 	}
 	return errors.New(msg)
 }
 
 // walkOne sees one pod home.
-func (w *walk) walkOne(ctx context.Context, pod *v1.Pod) error {
+func (w *walk) walkOne(ctx context.Context, pod *corev1.Pod) error {
 	services, err := w.servicesOf(ctx, pod)
 	if err != nil {
 		return err
@@ -372,7 +378,7 @@ func (w *walk) walkOne(ctx context.Context, pod *v1.Pod) error {
 func (w *walk) pause(ctx context.Context) error {
 	select {
 	case <-ctx.Done():
-		return ctx.Err()
+		return fmt.Errorf("stopped waiting: %w", ctx.Err())
 	case <-time.After(w.poll):
 		return nil
 	}
@@ -381,12 +387,12 @@ func (w *walk) pause(ctx context.Context) error {
 // evict asks the pod to leave, through the Eviction API and with the pod's
 // own grace period, and waits while a budget says not yet. gone is true if
 // the pod wasn't there any more.
-func (w *walk) evict(ctx context.Context, pod *v1.Pod, deadline time.Time) (gone bool, err error) {
+func (w *walk) evict(ctx context.Context, pod *corev1.Pod, deadline time.Time) (gone bool, err error) {
 	said := false
 	for {
 		// The UID makes sure that the pod we mean is the one that leaves.
 		err := w.client.PolicyV1().Evictions(pod.Namespace).Evict(ctx, &policyv1.Eviction{
-			ObjectMeta:    metav1.ObjectMeta{Name: pod.Name, Namespace: pod.Namespace},
+			Name: pod.Name, Namespace: pod.Namespace,
 			DeleteOptions: &metav1.DeleteOptions{Preconditions: &metav1.Preconditions{UID: &pod.UID}},
 		})
 		switch {
@@ -395,7 +401,7 @@ func (w *walk) evict(ctx context.Context, pod *v1.Pod, deadline time.Time) (gone
 		case apierrors.IsNotFound(err), apierrors.IsConflict(err):
 			return true, nil
 		case !apierrors.IsTooManyRequests(err):
-			return false, err
+			return false, failed("ask it to leave", err)
 		}
 		if !said {
 			fmt.Fprintf(w.out, "  waiting: %s\n", firstLine(err.Error()))
@@ -414,7 +420,7 @@ func (w *walk) evict(ctx context.Context, pod *v1.Pod, deadline time.Time) (gone
 // wasn't there before. home is set once one is Ready on another node and
 // in every Service the old pod was in; until then waiting says what is
 // missing.
-func (w *walk) arrival(ctx context.Context, pod *v1.Pod, known map[types.UID]bool, services []string) (waiting string, home *v1.Pod, err error) {
+func (w *walk) arrival(ctx context.Context, pod *corev1.Pod, known map[types.UID]bool, services []string) (waiting string, home *corev1.Pod, err error) {
 	siblings, err := w.siblings(ctx, pod)
 	if err != nil {
 		return "", nil, err
@@ -425,31 +431,45 @@ func (w *walk) arrival(ctx context.Context, pod *v1.Pod, known map[types.UID]boo
 		if known[s.UID] || s.DeletionTimestamp != nil {
 			continue
 		}
-		switch {
-		case s.Spec.NodeName == "":
-			waiting = fmt.Sprintf("%s is looking for a node", s.Name)
-			for _, c := range s.Status.Conditions {
-				if c.Type == v1.PodScheduled && c.Status == v1.ConditionFalse && c.Message != "" {
-					waiting += ": " + firstLine(c.Message)
-				}
-			}
-		case s.Spec.NodeName == w.node:
-			waiting = fmt.Sprintf("%s came back to %s", s.Name, w.node)
-		case !podReady(s):
-			waiting = fmt.Sprintf("%s is on its way on %s", s.Name, s.Spec.NodeName)
-		default:
-			in, err := w.servicesOf(ctx, s)
-			if err != nil {
-				return "", nil, err
-			}
-			missing := without(services, in)
-			if len(missing) == 0 {
-				return "", s, nil
-			}
-			waiting = fmt.Sprintf("%s is Ready on %s, not yet in %s", s.Name, s.Spec.NodeName, strings.Join(missing, ", "))
+		if waiting, err = w.progress(ctx, s, services); err != nil {
+			return "", nil, err
+		}
+		if waiting == "" {
+			return "", s, nil
 		}
 	}
 	return waiting, nil, nil
+}
+
+// progress says what a replacement still needs to be home, or "" when it
+// is.
+func (w *walk) progress(ctx context.Context, pod *corev1.Pod, services []string) (string, error) {
+	switch {
+	case pod.Spec.NodeName == "":
+		return pod.Name + " is looking for a node" + unscheduled(pod), nil
+	case pod.Spec.NodeName == w.node:
+		return fmt.Sprintf("%s came back to %s", pod.Name, w.node), nil
+	case !podReady(pod):
+		return fmt.Sprintf("%s is on its way on %s", pod.Name, pod.Spec.NodeName), nil
+	}
+	in, err := w.servicesOf(ctx, pod)
+	if err != nil {
+		return "", err
+	}
+	if missing := without(services, in); len(missing) > 0 {
+		return fmt.Sprintf("%s is Ready on %s, not yet in %s", pod.Name, pod.Spec.NodeName, strings.Join(missing, ", ")), nil
+	}
+	return "", nil
+}
+
+// unscheduled is the scheduler's reason, after a colon, or "".
+func unscheduled(pod *corev1.Pod) string {
+	for _, c := range pod.Status.Conditions {
+		if c.Type == corev1.PodScheduled && c.Status == corev1.ConditionFalse && c.Message != "" {
+			return ": " + firstLine(c.Message)
+		}
+	}
+	return ""
 }
 
 func without(all, some []string) []string {
@@ -469,34 +489,20 @@ func without(all, some []string) []string {
 // siblings lists the pods of the same workload, the pod itself included.
 // For a Deployment these are the pods of all its ReplicaSets, since a
 // rollout may start on the way.
-func (w *walk) siblings(ctx context.Context, pod *v1.Pod) ([]v1.Pod, error) {
+func (w *walk) siblings(ctx context.Context, pod *corev1.Pod) ([]corev1.Pod, error) {
 	owner := metav1.GetControllerOf(pod)
 	if owner == nil {
-		return nil, fmt.Errorf("nothing would replace it")
+		return nil, errors.New("nothing would replace it")
 	}
 	owners := map[types.UID]bool{owner.UID: true}
-	if owner.Kind == "ReplicaSet" {
-		sets, err := w.client.AppsV1().ReplicaSets(pod.Namespace).List(ctx, metav1.ListOptions{})
-		if err != nil {
+	if owner.Kind == kindReplicaSet {
+		var err error
+		if owners, err = w.rolloutOf(ctx, pod.Namespace, owner.UID); err != nil {
 			return nil, err
 		}
-		var deployment types.UID
-		for i := range sets.Items {
-			if sets.Items[i].UID != owner.UID {
-				continue
-			}
-			if d := metav1.GetControllerOf(&sets.Items[i]); d != nil {
-				deployment = d.UID
-			}
-		}
-		for i := range sets.Items {
-			if d := metav1.GetControllerOf(&sets.Items[i]); d != nil && d.UID == deployment {
-				owners[sets.Items[i].UID] = true
-			}
-		}
 	}
-	var out []v1.Pod
-	err := eachPod(ctx, w.client, pod.Namespace, "", func(p *v1.Pod) {
+	var out []corev1.Pod
+	err := eachPod(ctx, w.client, pod.Namespace, func(p *corev1.Pod) {
 		if o := metav1.GetControllerOf(p); o != nil && owners[o.UID] {
 			out = append(out, *p)
 		}
@@ -504,11 +510,32 @@ func (w *walk) siblings(ctx context.Context, pod *v1.Pod) ([]v1.Pod, error) {
 	return out, err
 }
 
+// rolloutOf returns the ReplicaSet and the others of its Deployment.
+func (w *walk) rolloutOf(ctx context.Context, ns string, replicaSet types.UID) (map[types.UID]bool, error) {
+	list, err := w.client.AppsV1().ReplicaSets(ns).List(ctx, metav1.ListOptions{})
+	if err != nil {
+		return nil, failed("list ReplicaSets", err)
+	}
+	deployments := map[types.UID]types.UID{}
+	for i := range list.Items {
+		if d := metav1.GetControllerOf(&list.Items[i]); d != nil {
+			deployments[list.Items[i].UID] = d.UID
+		}
+	}
+	out := map[types.UID]bool{replicaSet: true}
+	for set, d := range deployments {
+		if d == deployments[replicaSet] {
+			out[set] = true
+		}
+	}
+	return out, nil
+}
+
 // servicesOf names the Services that send the pod traffic now, as svc/NAME.
-func (w *walk) servicesOf(ctx context.Context, pod *v1.Pod) ([]string, error) {
+func (w *walk) servicesOf(ctx context.Context, pod *corev1.Pod) ([]string, error) {
 	slices, err := w.client.DiscoveryV1().EndpointSlices(pod.Namespace).List(ctx, metav1.ListOptions{LabelSelector: discoveryv1.LabelServiceName})
 	if err != nil {
-		return nil, err
+		return nil, failed("list EndpointSlices", err)
 	}
 	found := map[string]bool{}
 	for i := range slices.Items {
@@ -527,21 +554,12 @@ func (w *walk) servicesOf(ctx context.Context, pod *v1.Pod) ([]string, error) {
 }
 
 // waitGone waits until none of the pods runs any more.
-func (w *walk) waitGone(ctx context.Context, pods []v1.Pod, what string) error {
+func (w *walk) waitGone(ctx context.Context, pods []corev1.Pod, what string) error {
 	deadline := time.Now().Add(w.timeout)
 	for said := false; ; said = true {
-		var still []v1.Pod
-		for i := range pods {
-			p, err := w.client.CoreV1().Pods(pods[i].Namespace).Get(ctx, pods[i].Name, metav1.GetOptions{})
-			if apierrors.IsNotFound(err) {
-				continue
-			}
-			if err != nil {
-				return err
-			}
-			if p.UID == pods[i].UID && runs(p) {
-				still = append(still, *p)
-			}
+		still, err := w.stillRunning(ctx, pods)
+		if err != nil {
+			return err
 		}
 		if len(still) == 0 {
 			return nil
@@ -556,4 +574,21 @@ func (w *walk) waitGone(ctx context.Context, pods []v1.Pod, what string) error {
 			return err
 		}
 	}
+}
+
+func (w *walk) stillRunning(ctx context.Context, pods []corev1.Pod) ([]corev1.Pod, error) {
+	var still []corev1.Pod
+	for i := range pods {
+		p, err := w.client.CoreV1().Pods(pods[i].Namespace).Get(ctx, pods[i].Name, metav1.GetOptions{})
+		if apierrors.IsNotFound(err) {
+			continue
+		}
+		if err != nil {
+			return nil, failed("look for "+fullName(&pods[i]), err)
+		}
+		if p.UID == pods[i].UID && runs(p) {
+			still = append(still, *p)
+		}
+	}
+	return still, nil
 }

@@ -18,7 +18,7 @@ package kyvctl
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -72,7 +72,7 @@ func TestVoicesShowsOneWithSources(t *testing.T) {
 				t.Errorf("%v: missing %q in:\n%s", args, want, out)
 			}
 		}
-		for _, line := range strings.Split(out, "\n") {
+		for line := range strings.SplitSeq(out, "\n") {
 			if columns(line) > textWidth && !strings.Contains(line, "https://") {
 				t.Errorf("%v: line is wider than %d: %q", args, textWidth, line)
 			}
@@ -188,7 +188,7 @@ func TestVoicesFlag(t *testing.T) {
 		"no statistic":  {fixtures, voices.ThemePayGap, []string{"Bea Fixture"}},
 		"nobody on it":  {fixtures, voices.ThemeGlassCeiling, []string{"no voice on glass_ceiling yet"}},
 		"no collection": {noVoices, voices.ThemeSafety, []string{"This kyvctl was built without the voices collection"}},
-		"broken":        {func() (*voices.Collection, error) { return nil, fmt.Errorf("broken") }, voices.ThemeSafety, []string{"Broken."}},
+		"broken":        {func() (*voices.Collection, error) { return nil, errors.New("broken") }, voices.ThemeSafety, []string{"Broken."}},
 	} {
 		var out bytes.Buffer
 		(&voicesFlag{on: true, load: c.load, pick: firstOf}).render(&out, c.theme)

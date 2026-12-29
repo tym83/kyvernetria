@@ -13,22 +13,24 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+
 package kyvctl
 
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"sort"
 	"strings"
-	"text/tabwriter"
 	"time"
 
+	dto "github.com/prometheus/client_model/go"
 	"github.com/prometheus/common/expfmt"
 	"github.com/prometheus/common/model"
 	"github.com/spf13/cobra"
-	v1 "k8s.io/api/core/v1"
+	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
 	"k8s.io/client-go/kubernetes"
@@ -54,7 +56,7 @@ const (
 )
 
 func newCeilingCommand(f cmdutil.Factory, streams genericiooptions.IOStreams) *cobra.Command {
-	var all bool
+	var where scope
 	window, above := defaultCeilingWindow, 10
 	c := &cobra.Command{
 		Use:   "ceiling [-A]",
@@ -70,23 +72,23 @@ func newCeilingCommand(f cmdutil.Factory, streams genericiooptions.IOStreams) *c
 		Example: "  kyvctl ceiling -n shop\n  kyvctl ceiling -A --window 2m\n  kyvctl ceiling -A --voices",
 		Args:    cobra.NoArgs,
 	}
-	addAllNamespacesFlag(c, &all)
+	where.addFlag(c)
 	c.Flags().DurationVar(&window, "window", window, "How long to watch")
 	c.Flags().IntVar(&above, "above", above, "Report containers throttled in at least this percentage of scheduling periods")
 	extra := addVoicesFlag(c)
-	c.Run = func(cmd *cobra.Command, args []string) {
+	c.Run = func(cmd *cobra.Command, _ []string) {
 		cmdutil.CheckErr(func() error {
 			if window < 20*time.Second {
-				return fmt.Errorf("--window must be at least 20s: the kubelet's figures change only every 10 to 20 seconds")
+				return errors.New("--window must be at least 20s: the kubelet's figures change only every 10 to 20 seconds")
 			}
 			if above < 1 || above > 100 {
 				return fmt.Errorf("--above is a percentage from 1 to 100, got %d", above)
 			}
-			ns, err := scope(f, all)
+			ns, err := where.namespace(f)
 			if err != nil {
 				return err
 			}
-			client, err := f.KubernetesClientSet()
+			client, err := clusterClient(f)
 			if err != nil {
 				return err
 			}
@@ -133,40 +135,19 @@ func kubeletMetrics(client kubernetes.Interface) metricsReader {
 // parseCadvisor reads the few metrics ceiling needs. fetched stands in for
 // a sample's time when cAdvisor gives none.
 func parseCadvisor(raw []byte, fetched time.Time) (*reading, error) {
-	// The page has hundreds of kilobytes on a busy node, almost all of it
-	// about other things: parse only the lines that matter.
-	var wanted bytes.Buffer
-	for _, line := range bytes.SplitAfter(raw, []byte("\n")) {
-		for _, m := range []string{metricPeriods, metricThrottled, metricCPU} {
-			if bytes.HasPrefix(line, []byte(m+"{")) {
-				wanted.Write(line)
-			}
-		}
-	}
 	parser := expfmt.NewTextParser(model.UTF8Validation)
-	families, err := parser.TextToMetricFamilies(&wanted)
+	families, err := parser.TextToMetricFamilies(ceilingLines(raw))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("can't parse the kubelet's metrics: %w", err)
 	}
 	r := &reading{periods: map[containerRef]sample{}, throttled: map[containerRef]sample{}, cpu: map[containerRef]sample{}}
-	for name, family := range families {
-		into := map[string]map[containerRef]sample{metricPeriods: r.periods, metricThrottled: r.throttled, metricCPU: r.cpu}[name]
-		for _, m := range family.GetMetric() {
+	for name, into := range map[string]map[containerRef]sample{metricPeriods: r.periods, metricThrottled: r.throttled, metricCPU: r.cpu} {
+		for _, m := range families[name].GetMetric() {
 			labels := map[string]string{}
 			for _, l := range m.GetLabel() {
 				labels[l.GetName()] = l.GetValue()
 			}
-			s := sample{at: fetched}
-			if ms := m.GetTimestampMs(); ms != 0 {
-				s.at = time.UnixMilli(ms)
-			}
-			// Without a TYPE line the parser calls the value untyped.
-			switch {
-			case m.Untyped != nil:
-				s.value = m.GetUntyped().GetValue()
-			case m.Counter != nil:
-				s.value = m.GetCounter().GetValue()
-			}
+			s := sampleOf(m, fetched)
 			if name == metricCPU && labels["id"] == "/" {
 				r.node = s
 				continue
@@ -179,6 +160,32 @@ func parseCadvisor(raw []byte, fetched time.Time) (*reading, error) {
 		}
 	}
 	return r, nil
+}
+
+// ceilingLines keeps the lines of the three metrics. The page has hundreds
+// of kilobytes on a busy node, almost all of it about other things.
+func ceilingLines(raw []byte) io.Reader {
+	var wanted bytes.Buffer
+	for line := range bytes.SplitAfterSeq(raw, []byte("\n")) {
+		for _, m := range []string{metricPeriods, metricThrottled, metricCPU} {
+			if bytes.HasPrefix(line, []byte(m+"{")) {
+				wanted.Write(line)
+			}
+		}
+	}
+	return &wanted
+}
+
+func sampleOf(m *dto.Metric, fetched time.Time) sample {
+	// Without a TYPE line the parser calls the value untyped.
+	s := sample{value: m.GetUntyped().GetValue(), at: fetched}
+	if m.GetCounter() != nil {
+		s.value = m.GetCounter().GetValue()
+	}
+	if ms := m.GetTimestampMs(); ms != 0 {
+		s.at = time.UnixMilli(ms)
+	}
+	return s
 }
 
 // held is a container that met its CPU limit while it was watched.
@@ -205,35 +212,21 @@ type CeilingReport struct {
 
 // WatchCeiling reads every node's cAdvisor twice and compares.
 func WatchCeiling(ctx context.Context, client kubernetes.Interface, ns string, window time.Duration, read metricsReader) (*CeilingReport, error) {
-	pods := map[string][]*v1.Pod{} // by node
 	r := &CeilingReport{Window: window, Unread: map[string]string{}}
-	err := eachPod(ctx, client, ns, "", func(p *v1.Pod) {
-		if !runs(p) {
-			return
-		}
-		if n := len(limited(p)); n > 0 {
+	pods := map[string][]*corev1.Pod{} // by node
+	err := eachPod(ctx, client, ns, func(p *corev1.Pod) {
+		if n := len(limited(p)); n > 0 && runs(p) {
 			r.Limited += n
 			pods[p.Spec.NodeName] = append(pods[p.Spec.NodeName], p)
 		}
 	})
-	if err != nil || r.Limited == 0 {
-		return r, err
+	if err != nil {
+		return nil, err
 	}
 	first := map[string]*reading{}
-	take := func(node string) *reading {
-		raw, err := read(ctx, node)
-		if err == nil {
-			var parsed *reading
-			if parsed, err = parseCadvisor(raw, time.Now()); err == nil {
-				return parsed
-			}
-		}
-		r.Unread[node] = firstLine(err.Error())
-		return nil
-	}
 	for node := range pods {
-		if reading := take(node); reading != nil {
-			first[node] = reading
+		if got := r.take(ctx, node, read); got != nil {
+			first[node] = got
 		}
 	}
 	if len(first) == 0 {
@@ -241,27 +234,16 @@ func WatchCeiling(ctx context.Context, client kubernetes.Interface, ns string, w
 	}
 	select {
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return nil, fmt.Errorf("stopped before the second reading: %w", ctx.Err())
 	case <-time.After(window):
 	}
 	for node, before := range first {
-		after := take(node)
+		after := r.take(ctx, node, read)
 		if after == nil {
 			continue
 		}
-		n, err := client.CoreV1().Nodes().Get(ctx, node, metav1.GetOptions{})
-		if err != nil {
+		if err := r.compareNode(ctx, client, pods[node], before, after); err != nil {
 			return nil, err
-		}
-		used, ok := rate(before.node, after.node)
-		if !ok {
-			r.Unread[node] = "the kubelet gave no fresh figure for the whole node; try a longer --window"
-			continue
-		}
-		capacity := n.Status.Capacity.Cpu().MilliValue()
-		idle := max(capacity-int64(1000*used), 0)
-		for _, p := range pods[node] {
-			r.compare(p, before, after, idle, capacity)
 		}
 	}
 	sort.Slice(r.Held, func(i, j int) bool {
@@ -274,7 +256,42 @@ func WatchCeiling(ctx context.Context, client kubernetes.Interface, ns string, w
 	return r, nil
 }
 
-func (r *CeilingReport) compare(p *v1.Pod, before, after *reading, idle, capacity int64) {
+// take reads one node; nil means it couldn't, and Unread says why.
+func (r *CeilingReport) take(ctx context.Context, node string, read metricsReader) *reading {
+	raw, err := read(ctx, node)
+	if err != nil {
+		r.Unread[node] = firstLine(err.Error())
+		return nil
+	}
+	got, err := parseCadvisor(raw, time.Now())
+	if err != nil {
+		r.Unread[node] = firstLine(err.Error())
+		return nil
+	}
+	return got
+}
+
+// compareNode compares two readings of the node the pods are on.
+func (r *CeilingReport) compareNode(ctx context.Context, client kubernetes.Interface, pods []*corev1.Pod, before, after *reading) error {
+	node := pods[0].Spec.NodeName
+	used, ok := rate(before.node, after.node)
+	if !ok {
+		r.Unread[node] = "the kubelet gave no fresh figure for the whole node; try a longer --window"
+		return nil
+	}
+	n, err := client.CoreV1().Nodes().Get(ctx, node, metav1.GetOptions{})
+	if err != nil {
+		return failed("read node "+node, err)
+	}
+	capacity := n.Status.Capacity.Cpu().MilliValue()
+	idle := max(capacity-int64(1000*used), 0)
+	for _, p := range pods {
+		r.compare(p, before, after, idle, capacity)
+	}
+	return nil
+}
+
+func (r *CeilingReport) compare(p *corev1.Pod, before, after *reading, idle, capacity int64) {
 	for _, c := range limited(p) {
 		ref := containerRef{p.Namespace, p.Name, c.Name}
 		periods, ok1 := rate(before.periods[ref], after.periods[ref])
@@ -306,9 +323,9 @@ func rate(before, after sample) (float64, bool) {
 }
 
 // limited lists the long-running containers of a pod with a CPU limit.
-func limited(p *v1.Pod) []*v1.Container {
-	var out []*v1.Container
-	add := func(c *v1.Container) {
+func limited(p *corev1.Pod) []*corev1.Container {
+	var out []*corev1.Container
+	add := func(c *corev1.Container) {
 		if !c.Resources.Limits.Cpu().IsZero() {
 			out = append(out, c)
 		}
@@ -341,7 +358,7 @@ func renderCeiling(out io.Writer, r *CeilingReport, above float64) error {
 		if len(nodes) > 0 {
 			why = fmt.Sprintf("node %s: %s", nodes[0], r.Unread[nodes[0]])
 		}
-		return fmt.Errorf("I couldn't measure throttling, so I can't say anything about the %s with a CPU limit here (%s)",
+		return fmt.Errorf("couldn't measure throttling, so I can't say anything about the %s with a CPU limit here (%s)",
 			plural(r.Limited, "container"), why)
 	}
 	var under []held
@@ -359,13 +376,13 @@ func renderCeiling(out io.Writer, r *CeilingReport, above float64) error {
 		fmt.Fprintf(out, "Watched %s with a CPU limit for %s: none was held down by it while its node had room.\n",
 			plural(r.Watched, "container"), r.Window)
 	} else {
-		w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-		fmt.Fprintln(w, "NAMESPACE\tWORKLOAD\tPOD\tCONTAINER\tHELD DOWN\tUSED\tLIMIT\tIDLE ON ITS NODE")
-		for _, h := range under {
-			fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%.0f%% of the time\t%s\t%s\t%s on %s\n",
-				h.namespace, h.workload, h.pod, h.container, 100*h.throttled, cores(h.used), cores(h.limit), cores(h.idle), h.node)
-		}
-		w.Flush()
+		table(out, 0, func(w io.Writer) {
+			fmt.Fprintln(w, "NAMESPACE\tWORKLOAD\tPOD\tCONTAINER\tHELD DOWN\tUSED\tLIMIT\tIDLE ON ITS NODE")
+			for _, h := range under {
+				fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%.0f%% of the time\t%s\t%s\t%s on %s\n",
+					h.namespace, h.workload, h.pod, h.container, 100*h.throttled, cores(h.used), cores(h.limit), cores(h.idle), h.node)
+			}
+		})
 		fmt.Fprintf(out, "\n%d of %s with a CPU limit wanted more than it allows, while %s node had CPU to give.\n",
 			len(under), plural(r.Watched, "container"), verb(len(under), "its", "their"))
 		h := under[0]

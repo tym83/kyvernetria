@@ -14,6 +14,7 @@ Kyvernetria modifies the following upstream Kubernetes files, through the
 patches in kubernetes/patches/:
 
   cmd/kube-controller-manager/app/controller_descriptor.go
+  cmd/kube-controller-manager/app/controllermanager.go
   pkg/apis/core/v1/defaults.go
   pkg/controlplane/apiserver/options/options.go
   pkg/kubeapiserver/options/plugins.go

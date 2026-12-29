@@ -13,6 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+
 package kyvctl
 
 import (
@@ -22,10 +23,9 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"text/tabwriter"
 
 	"github.com/spf13/cobra"
-	v1 "k8s.io/api/core/v1"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/cli-runtime/pkg/genericiooptions"
 	cmdutil "k8s.io/kubectl/pkg/cmd/util"
 
@@ -41,7 +41,7 @@ const (
 )
 
 func newPayGapCommand(f cmdutil.Factory, streams genericiooptions.IOStreams) *cobra.Command {
-	var all bool
+	var where scope
 	var top int
 	similar := 1.5
 	c := &cobra.Command{
@@ -60,11 +60,11 @@ func newPayGapCommand(f cmdutil.Factory, streams genericiooptions.IOStreams) *co
 		Example: "  kyvctl paygap -n shop\n  kyvctl paygap -A\n  kyvctl paygap -A --similar 1.2 --voices",
 		Args:    cobra.NoArgs,
 	}
-	addAllNamespacesFlag(c, &all)
+	where.addFlag(c)
 	c.Flags().Float64Var(&similar, "similar", similar, "How many times more one may use than another and still do equal work")
 	c.Flags().IntVar(&top, "top", 10, "How many groups to show")
 	extra := addVoicesFlag(c)
-	c.Run = func(cmd *cobra.Command, args []string) {
+	c.Run = func(cmd *cobra.Command, _ []string) {
 		cmdutil.CheckErr(func() error {
 			if similar < 1 {
 				return fmt.Errorf("--similar must be at least 1, got %g", similar)
@@ -72,7 +72,7 @@ func newPayGapCommand(f cmdutil.Factory, streams genericiooptions.IOStreams) *co
 			if top < 1 {
 				return fmt.Errorf("--top must be at least 1, got %d", top)
 			}
-			ns, err := scope(f, all)
+			ns, err := where.namespace(f)
 			if err != nil {
 				return err
 			}
@@ -93,14 +93,14 @@ func runPayGap(ctx context.Context, f cmdutil.Factory, out io.Writer, ns string,
 	}
 	usage, missing := usageByPod(ctx, metrics, ns)
 	if missing != "" {
-		return fmt.Errorf("I can't tell which work is equal without measuring it: %s", missing)
+		return fmt.Errorf("can't tell which work is equal without measuring it: %s", missing)
 	}
-	var pods []v1.Pod
-	if err := eachPod(ctx, client, ns, "", func(p *v1.Pod) { pods = append(pods, *p) }); err != nil {
+	var pods []corev1.Pod
+	if err := eachPod(ctx, client, ns, func(p *corev1.Pod) { pods = append(pods, *p) }); err != nil {
 		return err
 	}
-	jobs := Jobs(pods, usage)
-	renderPayGap(out, PayGaps(jobs, similar), len(jobs), top)
+	jobs := jobsOf(pods, usage)
+	renderPayGap(out, payGaps(jobs, similar), len(jobs), top)
 	return nil
 }
 
@@ -115,7 +115,7 @@ type job struct {
 	// image running two scripts does two jobs. args are its arguments,
 	// which may or may not make the work different.
 	command, args string
-	resources     v1.ResourceRequirements
+	resources     corev1.ResourceRequirements
 	replicas      int
 	used          amount
 }
@@ -128,17 +128,17 @@ func (j *job) key() string {
 var payFields = []struct {
 	title string
 	limit bool
-	name  v1.ResourceName
+	name  corev1.ResourceName
 }{
-	{"CPU request", false, v1.ResourceCPU},
-	{"CPU limit", true, v1.ResourceCPU},
-	{"memory request", false, v1.ResourceMemory},
-	{"memory limit", true, v1.ResourceMemory},
+	{"CPU request", false, corev1.ResourceCPU},
+	{"CPU limit", true, corev1.ResourceCPU},
+	{"memory request", false, corev1.ResourceMemory},
+	{"memory limit", true, corev1.ResourceMemory},
 }
 
 // given returns one of the four payFields of a container, in millicores or
 // bytes; ok is false when it isn't set.
-func given(r v1.ResourceRequirements, field int) (value int64, ok bool) {
+func given(r corev1.ResourceRequirements, field int) (value int64, ok bool) {
 	list := r.Requests
 	if payFields[field].limit {
 		list = r.Limits
@@ -147,13 +147,13 @@ func given(r v1.ResourceRequirements, field int) (value int64, ok bool) {
 	if !ok {
 		return 0, false
 	}
-	if payFields[field].name == v1.ResourceCPU {
+	if payFields[field].name == corev1.ResourceCPU {
 		return q.MilliValue(), true
 	}
 	return q.Value(), true
 }
 
-func pay(r v1.ResourceRequirements) string {
+func pay(r corev1.ResourceRequirements) string {
 	var b strings.Builder
 	for i := range payFields {
 		value, ok := given(r, i)
@@ -162,8 +162,8 @@ func pay(r v1.ResourceRequirements) string {
 	return b.String()
 }
 
-// Jobs lists the measured containers, one per workload.
-func Jobs(pods []v1.Pod, usage map[string]podUsage) []job {
+// jobsOf lists the measured containers, one per workload.
+func jobsOf(pods []corev1.Pod, usage map[string]podUsage) []job {
 	found := map[string]*job{}
 	for i := range pods {
 		p := &pods[i]
@@ -175,14 +175,16 @@ func Jobs(pods []v1.Pod, usage map[string]podUsage) []job {
 		for _, cs := range append(slices.Clone(p.Status.InitContainerStatuses), p.Status.ContainerStatuses...) {
 			ids[cs.Name] = cs.ImageID[strings.LastIndex(cs.ImageID, "@")+1:]
 		}
-		add := func(c *v1.Container) {
+		add := func(c *corev1.Container) {
 			u, ok := used[c.Name]
 			if !ok {
 				return
 			}
-			j := &job{namespace: p.Namespace, workload: workloadOf(p), container: c.Name, image: c.Image,
+			j := &job{
+				namespace: p.Namespace, workload: workloadOf(p), container: c.Name, image: c.Image,
 				imageID: orDefault(ids[c.Name], c.Image), resources: c.Resources,
-				command: strings.Join(c.Command, " "), args: strings.Join(c.Args, " ")}
+				command: strings.Join(c.Command, " "), args: strings.Join(c.Args, " "),
+			}
 			// During a rollout or an in-place resize, replicas of one
 			// workload may differ; then they are separate jobs.
 			if same := found[j.key()]; same != nil {
@@ -222,9 +224,9 @@ type payGap struct {
 	args bool
 }
 
-// PayGaps groups jobs with the same image, command and similar use, and returns the
-// groups in which somebody is given less than somebody else.
-func PayGaps(jobs []job, similar float64) []payGap {
+// payGaps groups jobs with the same image, command and similar use, and
+// returns the groups in which somebody is given less than somebody else.
+func payGaps(jobs []job, similar float64) []payGap {
 	type work struct{ imageID, command string }
 	byWork := map[work][]job{}
 	var kinds []work
@@ -261,13 +263,13 @@ func PayGaps(jobs []job, similar float64) []payGap {
 }
 
 func equalWork(a, b job, similar float64) bool {
-	close := func(x, y, noise int64) bool {
+	near := func(x, y, noise int64) bool {
 		if x > y {
 			x, y = y, x
 		}
 		return y-x <= noise || float64(y) <= similar*float64(x)
 	}
-	return close(a.used.cpu, b.used.cpu, sameCPU) && close(a.used.mem, b.used.mem, sameMemory)
+	return near(a.used.cpu, b.used.cpu, sameCPU) && near(a.used.mem, b.used.mem, sameMemory)
 }
 
 // compare measures the gaps in a group; ok is false when there are none.
@@ -315,15 +317,15 @@ func renderPayGap(out io.Writer, gaps []payGap, compared, top int) {
 			break
 		}
 		fmt.Fprintf(out, "%s: equal work, different pay\n", g.jobs[0].image)
-		w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-		fmt.Fprintln(w, "  NAMESPACE\tWORKLOAD\tCONTAINER\tPODS\tCPU USED\tREQUEST\tLIMIT\tMEMORY USED\tREQUEST\tLIMIT")
-		for _, j := range g.jobs {
-			r := j.resources
-			fmt.Fprintf(w, "  %s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", j.namespace, j.workload, j.container, j.replicas,
-				cores(j.used.cpu), quantityOrNone(r.Requests, v1.ResourceCPU), quantityOrNone(r.Limits, v1.ResourceCPU),
-				formatMemory(j.used.mem), quantityOrNone(r.Requests, v1.ResourceMemory), quantityOrNone(r.Limits, v1.ResourceMemory))
-		}
-		w.Flush()
+		table(out, 0, func(w io.Writer) {
+			fmt.Fprintln(w, "  NAMESPACE\tWORKLOAD\tCONTAINER\tPODS\tCPU USED\tREQUEST\tLIMIT\tMEMORY USED\tREQUEST\tLIMIT")
+			for _, j := range g.jobs {
+				r := j.resources
+				fmt.Fprintf(w, "  %s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\n", j.namespace, j.workload, j.container, j.replicas,
+					cores(j.used.cpu), quantityOrNone(r.Requests, corev1.ResourceCPU), quantityOrNone(r.Limits, corev1.ResourceCPU),
+					formatMemory(j.used.mem), quantityOrNone(r.Requests, corev1.ResourceMemory), quantityOrNone(r.Limits, corev1.ResourceMemory))
+			}
+		})
 		fmt.Fprintf(out, "  Gap: %s.\n", g.describe())
 		if g.args {
 			fmt.Fprintln(out, "  Their arguments differ, so check that the work is the same.")
