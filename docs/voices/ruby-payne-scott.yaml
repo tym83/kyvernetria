@@ -48,4 +48,5 @@ sources:
     publisher: Australian Women's Archives Project
     url: https://womenaustralia.info/leaders/biogs/WLE0692b.htm
     locator: whole entry
-stats: []
+stats:
+  - female-basic-wage-australia-1950
