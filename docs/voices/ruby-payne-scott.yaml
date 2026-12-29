@@ -9,13 +9,14 @@ era: 20th century
 language: English
 title: A marriage kept quiet
 text: >-
-  Ruby Payne-Scott worked on radar in wartime Sydney and then turned the same skills towards the Sun,
-  where she discovered three of the five categories of solar radio bursts. She also argued with her employer
-  about equal pay for women, about its dislike of shorts, and about a rule that let men smoke at work
-  but not women. Married women could not hold permanent posts in the Australian public service, so when
-  she married in 1944 she did not report it. Management found out in 1950 and moved her to temporary status.
-  She resigned in 1951, when she was pregnant and there was no maternity leave to take. In the 1960s she
-  went back to work, this time as a teacher of mathematics and science.
+  Ruby Payne-Scott worked on radar in wartime Sydney and then turned the same skills towards the
+  Sun, where she played a central role in the discovery of three types of solar radio bursts. She
+  also argued with her employer about equal pay for women, about its dislike of shorts, and about a
+  rule that let men smoke at work but not women. Married women could not hold permanent posts in the
+  Australian public service, so when she married in 1944 she did not report it. Management found out
+  in 1950 and moved her to temporary status. She resigned in 1951, when she was pregnant and there
+  was no maternity leave to take. In the 1960s she went back to work, this time as a teacher of
+  mathematics and science.
 quote: I am sorry to give up the research work I have been doing and also to leave the lab where I have
   been happy
 quote_license: short quotation from her letter of resignation, as published by CSIRO
@@ -25,7 +26,7 @@ themes:
   - work
   - motherhood
 tone: mixed
-worldview: Work she loves and a family belong in one life; the rule that separates them is wrong.
+worldview: She confronts unequal rules at work and is sorry to leave the research she loves.
 disputed: false
 dispute_note: null
 sources:
@@ -47,6 +48,4 @@ sources:
     publisher: Australian Women's Archives Project
     url: https://womenaustralia.info/leaders/biogs/WLE0692b.htm
     locator: whole entry
-stats:
-  - earnings-ratio-us-2024
-  - women-in-parliaments-world
+stats: []

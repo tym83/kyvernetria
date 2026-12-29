@@ -8,7 +8,8 @@
     title: 'ILO: Unpaid care work prevents 708 million women from participating in the labour market (2024)'
     url: https://www.ilo.org/resource/news/unpaid-care-work-prevents-708-million-women-participating-labour-market
 - id: unpaid-care-hours-world
-  claim: Women performed 76.2 per cent of the total hours of unpaid care work.
+  claim: Women performed 76.2 per cent of the total hours of unpaid care work, by an ILO estimate based
+    on 64 countries.
   value: 76.2
   unit: '% of hours'
   year: 2018
@@ -28,8 +29,8 @@
       and care work'
     url: https://api.worldbank.org/v2/country/BOL/indicator/SG.TIM.UWRK.FE;SG.TIM.UWRK.MA?source=2&format=json&date=2001
 - id: earnings-ratio-us-2024
-  claim: Women working full-time, year-round earned 80.9 per cent of what men earned, down from 82.7 per
-    cent in 2023.
+  claim: The median earnings of women working full-time, year-round were 80.9 per cent of men's, down
+    from 82.7 per cent in 2023.
   value: 80.9
   unit: '% of men''s earnings'
   year: 2024
@@ -38,8 +39,8 @@
     title: 'U.S. Census Bureau: Income in the United States: 2024 (P60-286)'
     url: https://www.census.gov/library/publications/2025/demo/p60-286.html
 - id: pay-gap-eu-2024
-  claim: Women's average gross hourly earnings were 11.1 per cent below men's (unadjusted, provisional
-    figure).
+  claim: Women's average gross hourly earnings were 11.1 per cent below men's in firms with ten or
+    more employees, excluding public administration (unadjusted, provisional figure).
   value: 11.1
   unit: '% of men''s hourly earnings'
   year: 2024
@@ -54,8 +55,8 @@
   year: 2026
   country: World
   source:
-    title: UN Women and IPU press release on women in politics (March 2026)
-    url: https://www.unwomen.org/en/news-stories/press-release/2026/03/only-1-in-7-countries-is-led-by-a-woman-as-global-political-power-remains-dominated-by-men
+    title: 'IPU Parline: Global and regional averages of women in national parliaments, 1 January 2026'
+    url: https://data.ipu.org/women-averages/?date_year=2026&date_month=01
 - id: violence-lifetime-world
   claim: An estimated 840 million women, nearly one in three, have experienced partner or sexual violence
     during their lifetime.
@@ -67,8 +68,9 @@
     title: 'WHO: Lifetime toll: 840 million women faced partner or sexual violence (19 November 2025)'
     url: https://www.who.int/news/item/19-11-2025-lifetime-toll--840-million-women-faced-partner-or-sexual-violence
 - id: women-avoid-places-eu
-  claim: 83 per cent of women aged 16 to 29 avoided certain places or situations for fear of assault or
-    harassment; among men of the same age it was 58 per cent.
+  claim: 83 per cent of women aged 16 to 29 avoided one or more of three situations (deserted places,
+    certain streets or areas, being alone with someone they know) for fear of assault or harassment; among
+    men of the same age it was 58 per cent.
   value: 83
   unit: '% of women aged 16-29'
   year: 2019

@@ -9,14 +9,15 @@ era: 17th century
 language: Spanish
 title: Philosophy in the kitchen
 text: >-
-  Before she was three, Juana followed her elder sister to a small school and told the teacher that her
-  mother wanted her to have lessons too. It was not true, but the teacher was charmed and taught her to
-  read. She stopped eating cheese because she had heard that it made people slow-witted. When she studied
-  grammar she cut off a length of her hair and set herself something to learn before it grew back; if
-  she failed, she cut it again. She became a nun, explaining that she felt a complete aversion to marriage
-  and that the convent was the most fitting life for a woman who wished to save her soul. Even there she
-  examined everything around her, from the path of a spinning top to the way an egg behaves in oil and
-  in syrup.
+  Before she was three, Juana followed her elder sister to a small school and told the teacher that
+  her mother wanted her to have lessons too. The teacher did not believe her but was amused, and
+  taught her to read. She stopped eating cheese because she had heard that it made people
+  slow-witted. When she studied grammar she cut off a length of her hair and set herself something
+  to learn before it grew back; if she failed, she cut it again. She became a nun, although much in
+  convent life went against her nature, because she felt a complete aversion to marriage and thought
+  the convent the most fitting choice for the salvation she hoped for. Even there she examined
+  everything around her, from the path of a spinning top to the way an egg behaves in oil and in
+  syrup.
 quote: Si Aristóteles hubiera guisado, mucho más hubiera escrito.
 quote_translation: If Aristotle had cooked, he would have written much more.
 quote_license: public domain (own translation)
@@ -25,7 +26,8 @@ themes:
   - faith
   - work
 tone: mixed
-worldview: The wish to understand is a gift from God, and it works in the kitchen as well as in the library.
+worldview: God put the wish to understand in her, whether as a gift or a punishment she cannot say, and
+  it works in the kitchen as well as among books.
 disputed: true
 dispute_note: >-
   Her year of birth. Tradition gives 1651; other scholars prefer 1648 because of a baptismal record found
