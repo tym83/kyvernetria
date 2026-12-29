@@ -15,8 +15,6 @@ text: >-
 quote: What I long for is to be able to go out alone!
 quote_license: public domain (English translation of 1889)
 themes:
-  - safety
-  - body
   - ordinary_day
 tone: hardship
 worldview: Freedom begins with an ordinary walk that nobody has to escort.
@@ -44,5 +42,4 @@ sources:
     publisher: Library of Congress
     url: https://id.loc.gov/authorities/names/label/Bashkirtseff%2C%20Marie%2C%201860-1884
     locator: authorized heading (life dates)
-stats:
-  - women-avoid-places-eu
+stats: []

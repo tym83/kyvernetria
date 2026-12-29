@@ -1,6 +1,6 @@
 # Voices
 
-This directory holds 24 short texts about women from different centuries and countries, and 16 statistical facts that show how common the experiences behind some of them are. Each text retells, in our own words, something a woman wrote or said about her own life, and every one links to the source it came from.
+This directory holds 24 short texts about women from different centuries and countries, and 18 statistical facts that show how common the experiences behind some of them are. Most texts retell, in our own words, something a woman wrote or said about her own life. The story of Ruby Payne-Scott, the later years of Kartini and some details elsewhere come from biographies and reference works. Every text links to the sources it came from.
 
 A *story* has 60 to 150 words and follows one episode or one life. A *fragment* has 20 to 60 words and keeps a single impression: a birthday invitation, a night of prayer, a pair of heavy boots.
 
@@ -17,21 +17,21 @@ Each voice is one file, `<id>.yaml`:
 | `quote_translation` | English translation; present only when `quote` is not in English |
 | `themes`, `tone` | Theme keys from the table below; `joy`, `hardship`, `mixed` or `ordinary` |
 | `worldview` | One line on what matters to her, written by the editors from the source; it is not a quotation |
-| `disputed`, `dispute_note` | `true` when sources disagree, with both versions named |
+| `disputed`, `dispute_note` | `true` when sources disagree on a fact in the file, with the versions we found and the one we follow |
 | `sources` | `title`, `author`, `year`, `publisher`, `url` and `locator` (page, chapter or section) |
 | `stats` | Identifiers of related facts in `stats.yaml` |
 
-`stats.yaml` is a list of facts with `id`, `claim`, `value`, `unit`, `year` (the year the data describe), `country` and `source`. `year` is the publication year when the source does not give one for the data.
+`stats.yaml` is a list of facts with `id`, `themes` (a fact can stand without a voice), `claim`, `value`, `unit`, `year` (the year the data describe), `country` and `source`. A `source` has `title` and `url`, and a `locator` with the page when it is a report. `year` is the publication year when the source does not give one for the data.
 
 ## How the texts were chosen
 
 - A text rests on a primary source (a memoir, letter, diary, court or parliamentary record, lecture or interview) or on two independent reliable ones. An editor opened each source and found the passage before writing.
 - Pages that could not be opened were not used, even when the story was well known. Viral quotations and composite characters are not accepted.
 - Quotations match the source character by character, apart from line breaks. Texts under copyright are retold, with at most 25 words quoted.
-- Where sources disagree about a fact we rely on, the file names both versions.
+- Where we found that sources disagree about a fact we rely on, the file names the versions. Eight of the 24 files carry such a note.
 - Private life appears only as far as the woman herself, or a publication she took part in, made it public. The one exception is history that reached us through letters and biographies of women who have died.
 - Violence is stated as a fact, without detail.
-- Each voice speaks from her own values. A nun, a devoted wife, a single woman and a Communist physicist are not corrected from one another's point of view.
+- Each voice speaks from her own values. A nun, a devoted wife, a single woman and a physicist are not corrected from one another's point of view.
 
 ## Diversity
 
@@ -44,7 +44,7 @@ No region has more than four voices. By region: Europe 4, North America 4, Latin
 | Europe | [Claudia Severa](claudia-severa.yaml) | fragment | c. AD 97-105 | not stated | joy | friendship, ordinary_day |
 | Europe | [Mary Somerville](mary-somerville.yaml) | story | 19th century | Christian | joy | old_age, education, work, faith |
 | Europe | [Harriet Martineau](harriet-martineau.yaml) | fragment | 19th century | not stated | joy | life_without_children, work, love |
-| Europe | [Marie Bashkirtseff](marie-bashkirtseff.yaml) | fragment | 19th century | not stated | hardship | safety, body, ordinary_day |
+| Europe | [Marie Bashkirtseff](marie-bashkirtseff.yaml) | fragment | 19th century | not stated | hardship | ordinary_day |
 | North America | [Martha Ballard](martha-ballard.yaml) | fragment | 18th century | not stated | ordinary | unpaid_work, ordinary_day, health, work |
 | North America | [Lilly Ledbetter](lilly-ledbetter.yaml) | story | 20th-21st century | not stated | mixed | pay_gap, glass_ceiling, work |
 | North America | [Zitkala-Sa](zitkala-sa.yaml) | fragment | 19th century | not stated | joy | education, motherhood, work |

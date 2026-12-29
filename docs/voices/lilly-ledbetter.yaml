@@ -9,16 +9,16 @@ era: 20th-21st century
 language: English
 title: A note in the mailbox
 text: >-
-  Lilly Ledbetter worked for Goodyear in Gadsden, Alabama, for almost twenty years and was one of a handful
-  of women supervisors at the tyre plant. The company forbade its staff to discuss their pay, so she learned
-  about her own only when someone left an anonymous note in her mailbox: three male managers were earning
-  between 15 and 40 per cent more than she was. She went to court. A jury found that Goodyear had broken
-  the law, but in 2007 the Supreme Court ruled by five votes to four that she had complained too late.
-  A year later she told a Senate committee that she would never receive that money, and asked it to change
-  the law so that this would not happen to anyone else. In January 2009 the Lilly Ledbetter Fair Pay Act
-  was signed.
+  Lilly Ledbetter worked for Goodyear in Gadsden, Alabama, for almost twenty years and was one of a
+  handful of women supervisors at the tyre plant. The company forbade its staff to discuss their
+  pay, and she got her first hard evidence only when someone left an anonymous note in her mailbox:
+  three male managers were earning between 15 and 40 per cent more than she was. She went to court.
+  A jury found that Goodyear had broken the law, but in 2007 the Supreme Court ruled by five votes
+  to four that she had complained too late. A year later she told a Senate committee that she would
+  never receive that money, and asked it to change the law so that this would not happen to anyone
+  else. In January 2009 the Lilly Ledbetter Fair Pay Act was signed.
 quote: Goodyear prohibited us from discussing our salaries.
-quote_license: public domain (U.S. government publication)
+quote_license: short quotation from testimony printed in a U.S. government publication
 themes:
   - pay_gap
   - glass_ceiling
@@ -55,3 +55,4 @@ sources:
 stats:
   - earnings-ratio-us-2024
   - pay-gap-eu-2024
+  - women-in-management-us-2025

@@ -1,22 +1,28 @@
 - id: unpaid-care-out-of-labour-force
+  themes: [unpaid_work, work]
   claim: 708 million women aged 15 and over were outside the labour force because of unpaid care responsibilities.
   value: 708
   unit: million women
   year: 2023
   country: World
   source:
-    title: 'ILO: Unpaid care work prevents 708 million women from participating in the labour market (2024)'
-    url: https://www.ilo.org/resource/news/unpaid-care-work-prevents-708-million-women-participating-labour-market
+    title: 'ILO: The impact of care responsibilities on women’s labour force participation, statistical brief (October 2024)'
+    url: https://www.ilo.org/sites/default/files/2024-10/GEDI-STAT%20brief_formatted_28.10.24_final.pdf
+    locator: pp. 2-3
 - id: unpaid-care-hours-world
-  claim: Women performed 76.2 per cent of the total hours of unpaid care work.
+  themes: [unpaid_work]
+  claim: Women performed 76.2 per cent of the total hours of unpaid care work, by an ILO estimate based
+    on 64 countries.
   value: 76.2
   unit: '% of hours'
   year: 2018
   country: World
   source:
-    title: ILO calls for urgent action to prevent looming global care crisis (2018)
-    url: https://www.ilo.org/resource/news/ilo-calls-urgent-action-prevent-looming-global-care-crisis
+    title: 'ILO: Care work and care jobs for the future of decent work (2018)'
+    url: https://www.ilo.org/sites/default/files/wcmsp5/groups/public/%40dgreports/%40dcomm/%40publ/documents/publication/wcms_633135.pdf
+    locator: p. 43
 - id: time-use-bolivia-2001
+  themes: [unpaid_work, ordinary_day]
   claim: Women in Bolivia spent 23.1 per cent of the day on unpaid domestic and care work; men spent 12.1
     per cent.
   value: 23.1
@@ -28,8 +34,9 @@
       and care work'
     url: https://api.worldbank.org/v2/country/BOL/indicator/SG.TIM.UWRK.FE;SG.TIM.UWRK.MA?source=2&format=json&date=2001
 - id: earnings-ratio-us-2024
-  claim: Women working full-time, year-round earned 80.9 per cent of what men earned, down from 82.7 per
-    cent in 2023.
+  themes: [pay_gap]
+  claim: The median earnings of women working full-time, year-round were 80.9 per cent of men's, down
+    from 82.7 per cent in 2023.
   value: 80.9
   unit: '% of men''s earnings'
   year: 2024
@@ -38,8 +45,9 @@
     title: 'U.S. Census Bureau: Income in the United States: 2024 (P60-286)'
     url: https://www.census.gov/library/publications/2025/demo/p60-286.html
 - id: pay-gap-eu-2024
-  claim: Women's average gross hourly earnings were 11.1 per cent below men's (unadjusted, provisional
-    figure).
+  themes: [pay_gap]
+  claim: Women's average gross hourly earnings were 11.1 per cent below men's in firms with ten or
+    more employees, excluding public administration (unadjusted, provisional figure).
   value: 11.1
   unit: '% of men''s hourly earnings'
   year: 2024
@@ -48,46 +56,78 @@
     title: 'Eurostat, SDG_05_20: Gender pay gap in unadjusted form'
     url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sdg_05_20?format=JSON&geo=EU27_2020&lang=EN
 - id: women-in-parliaments-world
+  themes: [glass_ceiling]
   claim: Women held 27.5 per cent of seats in national parliaments on 1 January 2026.
   value: 27.5
   unit: '% of seats'
   year: 2026
   country: World
   source:
-    title: UN Women and IPU press release on women in politics (March 2026)
-    url: https://www.unwomen.org/en/news-stories/press-release/2026/03/only-1-in-7-countries-is-led-by-a-woman-as-global-political-power-remains-dominated-by-men
+    title: 'IPU Parline: Global and regional averages of women in national parliaments, 1 January 2026'
+    url: https://data.ipu.org/women-averages/?date_year=2026&date_month=01
+- id: female-basic-wage-australia-1950
+  themes: [pay_gap]
+  claim: From December 1950 the basic wage for adult women in Australian federal awards was set at 75
+    per cent of the men's rate.
+  value: 75
+  unit: '% of the men''s basic wage'
+  year: 1950
+  country: Australia
+  source:
+    title: 'Commonwealth Bureau of Census and Statistics: Labour Report 1955, chapter III, Wages and Hours'
+    url: https://www.ausstats.abs.gov.au/ausstats/free.nsf/0/C9555B6D1348F30ACA25748E0005A622/$File/61010_1955_CHAPTER3_WAGES_AND_HOURS.pdf
+    locator: p. 78
+- id: women-in-management-us-2025
+  themes: [glass_ceiling]
+  claim: Women held 44.1 per cent of senior and middle management jobs, a count that leaves out junior
+    managers.
+  value: 44.1
+  unit: '% of senior and middle management jobs'
+  year: 2025
+  country: United States
+  source:
+    title: 'World Bank, SL.EMP.SMGT.FE.ZS (ILO data): Female share of employment in senior and middle
+      management'
+    url: https://api.worldbank.org/v2/country/USA/indicator/SL.EMP.SMGT.FE.ZS?source=2&format=json&date=2025
 - id: violence-lifetime-world
-  claim: An estimated 840 million women, nearly one in three, have experienced partner or sexual violence
-    during their lifetime.
+  themes: [safety]
+  claim: An estimated 840 million women aged 15 and over, nearly one in three, have experienced
+    violence by a partner or sexual violence by someone else at least once.
   value: 840
   unit: million women
   year: 2023
   country: World
   source:
-    title: 'WHO: Lifetime toll: 840 million women faced partner or sexual violence (19 November 2025)'
-    url: https://www.who.int/news/item/19-11-2025-lifetime-toll--840-million-women-faced-partner-or-sexual-violence
+    title: 'WHO: Violence against women prevalence estimates, 2023'
+    url: https://www.who.int/publications/i/item/9789240116962
+    locator: pp. xxviii and 45
 - id: women-avoid-places-eu
-  claim: 83 per cent of women aged 16 to 29 avoided certain places or situations for fear of assault or
-    harassment; among men of the same age it was 58 per cent.
+  themes: [safety]
+  claim: 83 per cent of women aged 16 to 29 avoided one or more of three situations (deserted places,
+    certain streets or areas, being alone with someone they know) for fear of assault or harassment; among
+    men of the same age it was 58 per cent.
   value: 83
   unit: '% of women aged 16-29'
   year: 2019
   country: European Union (27)
   source:
-    title: 'EU Agency for Fundamental Rights: Crime, Safety and Victims'' Rights (2021), Fundamental Rights
-      Survey'
+    title: 'EU Agency for Fundamental Rights: Crime, Safety and Victims'' Rights (2021), Fundamental Rights Survey'
     url: https://fra.europa.eu/sites/default/files/fra_uploads/fra-2021-crime-safety-victims-rights_en.pdf
+    locator: pp. 30 and 99
 - id: water-collection-world
-  claim: In 7 out of 10 households without a water supply on the premises, women and girls aged 15 and
-    over were primarily responsible for fetching water.
+  themes: [unpaid_work]
+  claim: In 7 out of 10 households that collect water from a source off the premises, women or girls
+    were primarily responsible for fetching it.
   value: 7
   unit: of 10 households
   year: 2022
   country: World
   source:
-    title: 'WHO and UNICEF: Women and girls bear brunt of water and sanitation crisis (6 July 2023)'
-    url: https://www.who.int/news/item/06-07-2023-women-and-girls-bear-brunt-of-water-and-sanitation-crisis---new-unicef-who-report
+    title: 'WHO and UNICEF: Progress on household drinking water, sanitation and hygiene 2000-2022, special focus on gender (2023)'
+    url: https://washdata.org/reports/jmp-2023-wash-households
+    locator: p. 18 and figure 20
 - id: childless-at-45-england-wales
+  themes: [life_without_children]
   claim: 18 per cent of women born in 1975 had no children by the age of 45.
   value: 18
   unit: '% of women born in 1975'
@@ -97,15 +137,18 @@
     title: 'Office for National Statistics: Childbearing for women born in different years, 2020'
     url: https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/conceptionandfertilityrates/bulletins/childbearingforwomenbornindifferentyearsenglandandwales/2020
 - id: maternal-deaths-world
+  themes: [motherhood, health]
   claim: About 260 000 women died during and following pregnancy and childbirth.
   value: 260000
   unit: deaths
   year: 2023
   country: World
   source:
-    title: 'WHO fact sheet: Maternal mortality'
-    url: https://www.who.int/news-room/fact-sheets/detail/maternal-mortality
+    title: 'WHO, UNICEF, UNFPA, World Bank Group and UNDESA: Trends in maternal mortality 2000 to 2023'
+    url: https://www.who.int/publications/i/item/9789240108462
+    locator: p. 35, section 4.1.1
 - id: maternal-mortality-ratio-india
+  themes: [motherhood, health]
   claim: 80 women died of maternal causes per 100 000 live births (modelled estimate).
   value: 80
   unit: deaths per 100 000 live births
@@ -115,6 +158,7 @@
     title: 'World Bank, SH.STA.MMRT: Maternal mortality ratio'
     url: https://api.worldbank.org/v2/country/IND/indicator/SH.STA.MMRT?format=json&date=2023
 - id: married-by-18-india
+  themes: [motherhood]
   claim: 22.3 per cent of women aged 20 to 24 had married before the age of 18.
   value: 22.3
   unit: '% of women aged 20-24'
@@ -124,6 +168,7 @@
     title: 'World Bank, SP.M18.2024.FE.ZS: Women who were first married by age 18'
     url: https://api.worldbank.org/v2/country/IND/indicator/SP.M18.2024.FE.ZS?format=json&date=2021
 - id: literacy-pakistan-2025
+  themes: [education]
   claim: 51.0 per cent of women aged 15 and over could read and write; among men it was 71.3 per cent.
   value: 51.0
   unit: '% of women aged 15+'
@@ -133,6 +178,7 @@
     title: 'World Bank, SE.ADT.LITR.FE.ZS and SE.ADT.LITR.MA.ZS: Adult literacy rate'
     url: https://api.worldbank.org/v2/country/PAK/indicator/SE.ADT.LITR.FE.ZS;SE.ADT.LITR.MA.ZS?source=2&format=json&date=2025
 - id: life-expectancy-world-2024
+  themes: [old_age, health]
   claim: Life expectancy at birth was 76.0 years for women and 71.1 years for men.
   value: 76.0
   unit: years
@@ -142,6 +188,7 @@
     title: 'World Bank, SP.DYN.LE00.FE.IN and SP.DYN.LE00.MA.IN: Life expectancy at birth'
     url: https://api.worldbank.org/v2/country/WLD/indicator/SP.DYN.LE00.FE.IN;SP.DYN.LE00.MA.IN?source=2&format=json&date=2024
 - id: women-80-plus-2025
+  themes: [old_age]
   claim: 103 million women in the world were aged 80 or over.
   value: 103
   unit: million women
