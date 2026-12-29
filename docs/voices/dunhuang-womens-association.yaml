@@ -1,0 +1,49 @@
+id: dunhuang-womens-association
+kind: story
+person: Women's association of Dunhuang
+born: null
+died: null
+country: China
+region: East Asia
+era: '959'
+language: Chinese
+title: The rules of the women's association
+text: >-
+  On the third day of the new year 959 a women's association in Dunhuang renews its rules on paper. Fifteen
+  members are listed, and a nun heads the list. The older ones are to be like elder sisters, the younger like
+  younger sisters. When death comes to a member's family, everyone brings oil, flour and millet, and helps
+  with the food and wine. Anyone who brawls at the table and ignores the elders pays for a feast. A member
+  who wants to leave gets three strokes of the stick and pays for a feast too. The wording follows a model
+  charter, and the women appear to have signed it with circles and crosses.
+quote: 遇危則相扶，難則相救
+quote_translation: In danger we support one another, in trouble we come to the rescue
+quote_license: public domain (own translation)
+themes:
+  - friendship
+  - ordinary_day
+  - faith
+tone: mixed
+worldview: Parents give birth to the body, and friends help one another in danger.
+disputed: false
+dispute_note: null
+sources:
+  - title: 'Dunhuang Documents on She: 4. Bylaws of a female association (S.527; The British Library)'
+    author: ed. Imre Galambos
+    year: null
+    publisher: Local Primary Sources from Late Imperial China, EFEO; copy kept by the Internet Archive
+    url: https://web.archive.org/web/20260815045243/https://localsources-china.efeo.fr/index.php/dunhuang-documents-on-she-galambos/
+    locator: text 4, manuscript S.527
+  - title: She Association Manuscripts from Dunhuang and the Study of Medieval She Association
+    author: Hao Chunwen, trans. Huang Bo
+    year: '2021'
+    publisher: Hualin International Journal of Buddhist Studies 4.1; copy at the National Taiwan University
+      Digital Library of Buddhist Studies
+    url: https://buddhism.lib.ntu.edu.tw/FULLTEXT/JR-MAG/mag639986.pdf
+    locator: p. 63 (date, and the model charter S.6537)
+  - title: Three Women's Voices
+    author: Kate A. Lingley
+    year: '2025'
+    publisher: Hualin International Journal of Buddhist Studies 8.2
+    url: https://glorisunglobalnetwork.org/wp-content/uploads/2026/02/hualin8.2_lingley.pdf
+    locator: note 2, after Stephen F. Teiser (signatures)
+stats: []
