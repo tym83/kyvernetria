@@ -38,7 +38,8 @@ var ownCommands = map[string]bool{
 	"remember": true, "relationships": true, "rels": true, "exclude": true,
 	"include": true, "calm": true, "diagnose": true, "mosaic": true, "support": true,
 	"conceive": true, "screen": true, "deliver": true, "apgar": true, "growth": true,
-	"checkup": true,
+	"checkup": true, "voices": true, "housework": true, "ceiling": true, "paygap": true,
+	"walkhome": true,
 }
 
 // invokesOwnCommand reports whether the command line runs one of kyvctl's
@@ -163,6 +164,11 @@ func newCommand(streams genericiooptions.IOStreams, args []string) *cobra.Comman
 		newApgarCommand(f, streams),
 		newGrowthCommand(f, streams),
 		newCheckupCommand(f, streams),
+		newVoicesCommand(streams),
+		newHouseworkCommand(f, streams),
+		newCeilingCommand(f, streams),
+		newPayGapCommand(f, streams),
+		newWalkHomeCommand(f, streams),
 	} {
 		root.AddCommand(c)
 	}

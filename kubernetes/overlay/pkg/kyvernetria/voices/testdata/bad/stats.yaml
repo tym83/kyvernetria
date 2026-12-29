@@ -1,0 +1,10 @@
+- id: no-year
+  claim: Something is some number
+  value: 3
+  country: Testland
+  source: {title: Somewhere, url: https://example.org/}
+- id: no-place-no-link
+  claim: Something is some number
+  value: 3
+  year: 2020
+  source: {title: Somewhere, url: a book}
