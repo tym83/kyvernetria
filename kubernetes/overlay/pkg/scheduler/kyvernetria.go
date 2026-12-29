@@ -32,7 +32,14 @@ import (
 // person. Only the event text changes; the pod condition keeps the
 // upstream message. The result fits the event note limit with the upstream
 // text intact, so truncateMessage leaves it alone.
+//
+// Since 1.38 the scheduler also retries deferred in-place resizes of pods
+// that already run on a node. Nothing is being placed then, so the upstream
+// text stays.
 func kyvernetriaSchedulingMessage(pod *v1.Pod, err error, upstream string) string {
+	if pod.Spec.NodeName != "" {
+		return upstream
+	}
 	var fitErr *framework.FitError
 	if !errors.As(err, &fitErr) {
 		return upstream
