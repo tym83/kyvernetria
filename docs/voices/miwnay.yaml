@@ -1,0 +1,38 @@
+id: miwnay
+kind: story
+person: Miwnay
+born: null
+died: null
+country: Dunhuang (present-day China); a Sogdian
+region: Central Asia
+era: early 4th century, probably 313-314
+language: Sogdian
+title: Three years in Dunhuang
+text: >-
+  Miwnay has been stuck in Dunhuang for three years. She came because her husband Nanai-dhat told
+  her to, against the bidding of her mother and brothers. She sends letter after letter and gets no
+  answer. In a letter to her mother she says that she has no clothing and no money, and that a
+  priest gives her charity. In the margin of a letter to Nanai-dhat their daughter Shayn writes that
+  she and her mother have become servants of the Chinese because of another man's debts. It seems
+  that the letters never arrived: they were found in 1907 in a watchtower some 90 km west of the
+  town.
+quote: Surely(?) the gods were angry with me on the day when I did your bidding!
+quote_license: short quotation from the translation by Nicholas Sims-Williams, copyright 2004 Nicholas Sims-Williams
+themes:
+  - motherhood
+  - safety
+tone: hardship
+worldview: The gods must have been angry on the day she obeyed her husband and not her mother and brothers.
+disputed: true
+dispute_note: >-
+  Date. The introduction to the translation says that the dating of the letters has been the subject of considerable
+  controversy. It finds the arguments for 313-314 the most persuasive, and does not name the other dates that
+  have been proposed.
+sources:
+  - title: The Sogdian Ancient Letters 1, 2, 3, and 5
+    author: trans. Nicholas Sims-Williams; introduction by Daniel C. Waugh
+    year: '2004'
+    publisher: Silk Road Seattle, University of Washington
+    url: https://depts.washington.edu/silkroad/texts/sogdlet.html
+    locator: Letter 1; Letter 3 with the marginal addition; introduction (find-spot and date)
+stats: []

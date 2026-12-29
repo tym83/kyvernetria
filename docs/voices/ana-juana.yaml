@@ -1,0 +1,36 @@
+id: ana-juana
+kind: story
+person: Ana Juana
+born: null
+died: null
+country: Mexico
+region: Latin America and the Caribbean
+era: '1580'
+language: Nahuatl
+title: A will against a husband
+text: >-
+  In September 1580 Ana Juana of Culhuacan, who is ill, has her will written down in Nahuatl by a notary. A
+  house and fields go to her son, Juan Francisco. Her husband Gabriel Itzmalli, "a great scoundrel", must never
+  bother him. When he fetched fruit or maize, he sold it without showing her how much he had bought, and he
+  measured out the maize he gave her. Once he asked her for a peso to buy fruit, and bought none. She has paid
+  his debts. The men before him, who died, were different: with them she carried out the duties of life on
+  earth.
+quote: He never gave me anything whatever, not money nor telling me “poor you,”
+quote_license: short quotation from a modern translation, ed. S. L. Cline and Miguel León-Portilla; the
+  source states no licence, so it is treated as under copyright; the Nahuatl original is in the public
+  domain
+themes:
+  - motherhood
+  - ordinary_day
+tone: mixed
+worldview: A husband and wife carry out the duties of life on earth together.
+disputed: false
+dispute_note: null
+sources:
+  - title: The Testaments of Culhuacan (provisionally modified first edition)
+    author: ed. S. L. Cline and Miguel León-Portilla
+    year: 1984; electronic version 2007
+    publisher: UCLA Latin American Center; PDF at the UC Santa Barbara Department of History
+    url: https://www.history.ucsb.edu/wp-content/uploads/testaments_of_culhuacan.pdf
+    locator: Document 26, Testament of Ana Juana, September 16, 1580, pp. 32-34
+stats: []

@@ -1,0 +1,32 @@
+id: cukapae
+kind: fragment
+person: Cukapae
+born: null
+died: null
+country: Shan-shan kingdom, Tarim Basin (present-day China)
+region: Central Asia
+era: c. 235-325
+language: Prakrit (in Kharosthi script)
+title: You must send me a coat
+text: >-
+  On a wooden tablet Cukapae sends her dear sister Pumnalazaae wishes for "much, immeasurable" health. She
+  has sent her one thing, and the translator left both its name and its material in the original language.
+  Her sister, for her part, must certainly send a coat. The letter says nothing more.
+quote: you must certainly send me a coat
+quote_license: short quotation from the translation by T. Burrow (1940), copyright Royal Asiatic Society of
+  Great Britain and Ireland
+themes:
+  - friendship
+  - ordinary_day
+tone: ordinary
+worldview: She has sent something to her sister, and she expects a coat.
+disputed: false
+dispute_note: null
+sources:
+  - title: A Translation of the Kharosthi Documents from Chinese Turkestan
+    author: T. Burrow
+    year: '1940'
+    publisher: Royal Asiatic Society; online at Silk Road Seattle, University of Washington
+    url: https://depts.washington.edu/silkroad/texts/niyadocts.html
+    locator: document 316; introductory note (date and writing material); preface (untranslated words)
+stats: []

@@ -1,0 +1,40 @@
+id: wons-mother
+kind: fragment
+person: Won's mother (the sources do not give her own name)
+born: null
+died: null
+country: Korea
+region: East Asia
+era: '1586'
+language: Korean
+title: To Won's father
+text: >-
+  In 1586 a pregnant widow writes to her dead husband, Eung-tae, and puts the letter into his grave,
+  which archaeologists later opened in Andong. He always said that they would live together until
+  their hair turned grey and die on the same day. She asks him to read the letter closely and come
+  to her in a dream and answer.
+quote: When I give birth to the child in me, who should it call father?
+quote_license: short quotation from the translation published by Archaeology Magazine, © 2010
+  Archaeological Institute of America, courtesy of Andong National University; the Korean original is in
+  the public domain
+themes:
+  - love
+  - motherhood
+tone: mixed
+worldview: She believes that she can see her husband in her dreams.
+disputed: false
+dispute_note: null
+sources:
+  - title: Korean Love Affair
+    author: Hyung-eun Kim
+    year: '2010'
+    publisher: Archaeology Magazine 63:2, Archaeological Institute of America
+    url: https://archive.archaeology.org/1003/abstracts/korea.html
+    locator: whole page, with the translated letter
+  - title: How could you go ahead of me?
+    author: Shaun Usher (ed.)
+    year: '2021'
+    publisher: Letters of Note
+    url: https://news.lettersofnote.com/p/how-could-you-go-ahead-of-me
+    locator: introduction and letter
+stats: []
