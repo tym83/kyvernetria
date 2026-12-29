@@ -287,19 +287,46 @@ the differences from the kubeadm path are in
 
 ## What it looks like
 
-From a run on four VMs (September 2026). Each control-plane node picked its
-apiserver allele at first boot, and kept it through a full `kubeadm reset`
-and re-install:
+From a kind cluster built from this release (December 2026). Each control-plane
+node picked its apiserver allele at first boot:
 
 ```text
 $ kyvctl mosaic
-NODE        ALLELE VERSION
-kyv-cp-1    Xm     v1.37.0-kyvernetria.0
-kyv-cp-2    Xm     v1.37.0-kyvernetria.0
-kyv-cp-3    Xp     v1.36.4-kyvernetria.0
+NODE                         ALLELE VERSION                    NOTE
+kyvernetria-control-plane    Xp     v1.37.4-kyvernetria.0
+kyvernetria-control-plane2   Xm     v1.38.0-kyvernetria.0      emulating 1.37; ...
+kyvernetria-control-plane3   Xp     v1.37.4-kyvernetria.0
 
-Mosaic: 2 Xm, 1 Xp. A bug in either build leaves the other half serving.
+Mosaic: 1 Xm, 2 Xp. A bug in either build leaves the other half serving.
 ```
+
+A service that looks calm in `kubectl top`, because its limit lets it use no
+more:
+
+```text
+$ kyvctl ceiling -n shop
+NAMESPACE  WORKLOAD        POD                       CONTAINER  HELD DOWN        USED  LIMIT  IDLE ON ITS NODE
+shop       deploy/pricing  pricing-757478654c-czrqj  pricing    77% of the time  94m   100m   11721m on kyvernetria-worker2
+```
+
+With the limit raised to 1 CPU, `kubectl top` showed 277m. Then a node was
+emptied for maintenance:
+
+```text
+$ kyvctl walkhome node/kyvernetria-worker
+kyvernetria-worker is cordoned: nobody new comes in.
+5 pods to walk home, one at a time.
+...
+[4/5] shop/storefront-7469c878cd-crxcn
+  set off
+  storefront-7469c878cd-httjq is on its way on kyvernetria-worker2
+  got home: storefront-7469c878cd-httjq is Ready on kyvernetria-worker2 after 6s, back in svc/storefront
+...
+Everyone is home. kyvernetria-worker is empty and stays cordoned; when it is back: kyvctl uncordon kyvernetria-worker
+```
+
+The rest is from a run on four VMs (September 2026), with v1.37.0 as Xm and
+v1.36.4 as Xp.
 
 Crashing kube-apiserver on kyv-cp-3 five times makes the node escape
 (illustrative; controller manager and scheduler stay on Xp):
@@ -321,7 +348,8 @@ To restore tolerance for what is yours:
   kyvctl label namespace kube-flannel kyvernetria.io/self=true
 ```
 
-The rest:
+Relationships, a refused force delete, and messages from the scheduler and the
+worry controller:
 
 ```text
 $ kyvctl relationships -n shop
