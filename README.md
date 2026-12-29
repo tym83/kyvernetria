@@ -159,7 +159,7 @@ and a test enforces them.
 
 ```bash
 kyvctl voices                                # one at random
-kyvctl voices list --theme unpaid_work       # also --country and --kind
+kyvctl voices list --theme unpaid_work       # also --country, --region and --kind
 kyvctl voices show martha-ballard -o json
 ```
 
@@ -212,7 +212,8 @@ things ready-made: `kyvctl` for Linux, macOS and Windows, the archive for
 nodes (`kyvernetria-<release>-linux-<arch>.tar.gz`), their checksums, and
 images for amd64 and arm64 in `ghcr.io/tym83/kyvernetria`.
 
-Each tree is compiled with the Go version it pins and with upstream's build
+Each tree is compiled with the Go version it pins, or a later patch release
+when that one has known vulnerabilities, and with upstream's build
 tags. Images are named `ghcr.io/tym83/kyvernetria/<component>:<version>`;
 the installer imports them into containerd on each node and pins them, so
 containerd never garbage-collects them. The one exception is the kind node

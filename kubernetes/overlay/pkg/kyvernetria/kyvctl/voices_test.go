@@ -22,7 +22,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-	"unicode/utf8"
 
 	"k8s.io/cli-runtime/pkg/genericiooptions"
 	cmdutil "k8s.io/kubectl/pkg/cmd/util"
@@ -74,7 +73,7 @@ func TestVoicesShowsOneWithSources(t *testing.T) {
 			}
 		}
 		for _, line := range strings.Split(out, "\n") {
-			if utf8.RuneCountInString(line) > textWidth && !strings.Contains(line, "https://") {
+			if columns(line) > textWidth && !strings.Contains(line, "https://") {
 				t.Errorf("%v: line is wider than %d: %q", args, textWidth, line)
 			}
 		}
@@ -197,6 +196,46 @@ func TestVoicesFlag(t *testing.T) {
 			if !strings.Contains(flat(out.String()), want) {
 				t.Errorf("%s: missing %q in:\n%s", name, want, out.String())
 			}
+		}
+	}
+}
+
+func TestColumns(t *testing.T) {
+	for s, want := range map[string]int{
+		"plain": 5, "Šeru'a": 6, "Dừng chân": 9, "братъ": 5, "тѧ": 2,
+		"चाय": 3, "বন্দী": 4, "有聚必有散": 10, "，": 2, "여자": 4, "": 0,
+	} {
+		if got := columns(s); got != want {
+			t.Errorf("columns(%q) = %d, want %d", s, got, want)
+		}
+	}
+}
+
+// Every voice that ships can be shown, in both formats, within the width.
+func TestEveryVoiceRenders(t *testing.T) {
+	all, err := voices.Embedded()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range all.Voices {
+		out, failure := runVoices(t, voices.Embedded, "show", v.ID)
+		if failure != "" {
+			t.Errorf("%s: %s", v.ID, failure)
+		}
+		for _, want := range []string{v.Title, v.Person, v.Country, v.Text, v.Quote, v.QuoteTranslation, v.Sources[0].Title} {
+			if !strings.Contains(flat(out), flat(strings.Trim(want, `"“”`))) {
+				t.Errorf("%s: %q isn't shown", v.ID, want)
+			}
+		}
+		for i, line := range strings.Split(out, "\n") {
+			// The heading and a link are never broken.
+			if i > 1 && columns(line) > textWidth && !strings.Contains(line, "https://") && !strings.Contains(line, "http://") {
+				t.Errorf("%s: %d columns: %q", v.ID, columns(line), line)
+			}
+		}
+		var back struct{ Quote string }
+		if out, _ := runVoices(t, voices.Embedded, "show", v.ID, "-o", "json"); json.Unmarshal([]byte(out), &back) != nil || back.Quote != v.Quote {
+			t.Errorf("%s: JSON doesn't keep the quote %q", v.ID, v.Quote)
 		}
 	}
 }

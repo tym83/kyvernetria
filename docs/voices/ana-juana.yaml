@@ -33,4 +33,5 @@ sources:
     publisher: UCLA Latin American Center; PDF at the UC Santa Barbara Department of History
     url: https://www.history.ucsb.edu/wp-content/uploads/testaments_of_culhuacan.pdf
     locator: Document 26, Testament of Ana Juana, September 16, 1580, pp. 32-34
+    primary: true
 stats: []

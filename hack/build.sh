@@ -28,6 +28,8 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=hack/lib.sh
+source "${root}/hack/lib.sh"
 XM="${XM:-v1.38.0}"
 XP="${XP:-v1.37.4}"
 REV="${REV:-0}"
@@ -87,7 +89,7 @@ compile() { # tag version platform targets...
   local minor="${version#v1.}"; minor="${minor%%.*}"
   local commit state toolchain
   commit="$(git -C "${tree}" rev-parse HEAD)"
-  toolchain="go$(cat "${tree}/.go-version")"
+  toolchain="go$(go_version "${tree}")"
   # The tree is never upstream's clean commit. "kyvernetria" says it is that
   # commit plus exactly this overlay and patch series; anything else is dirty.
   state=dirty

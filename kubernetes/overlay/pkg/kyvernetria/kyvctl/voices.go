@@ -22,6 +22,7 @@ import (
 	"math/rand/v2"
 	"strings"
 	"text/tabwriter"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/spf13/cobra"
@@ -62,7 +63,7 @@ func voicesCommand(streams genericiooptions.IOStreams, load func() (*voices.Coll
 			"Voices are heard only when asked for: here, or with the --voices flag of housework,\n" +
 			"ceiling, paygap and walkhome. No other command prints them, and they never appear in\n" +
 			"the cluster's events.",
-		Example: "  kyvctl voices\n  kyvctl voices --theme safety\n  kyvctl voices list --country Japan\n  kyvctl voices show ID\n  kyvctl voices show ID -o json",
+		Example: "  kyvctl voices\n  kyvctl voices --theme safety\n  kyvctl voices list --country Japan\n  kyvctl voices list --region Africa\n  kyvctl voices show ID\n  kyvctl voices show ID -o json",
 		Args:    cobra.NoArgs,
 		Run: func(cmd *cobra.Command, args []string) {
 			cmdutil.CheckErr(func() error {
@@ -80,7 +81,7 @@ func voicesCommand(streams genericiooptions.IOStreams, load func() (*voices.Coll
 	}
 	list := &cobra.Command{
 		Use:     "list",
-		Short:   "List the voices, narrowed by country, theme or kind",
+		Short:   "List the voices, narrowed by country, region, theme or kind",
 		Example: "  kyvctl voices list\n  kyvctl voices list --theme unpaid_work --kind story",
 		Args:    cobra.NoArgs,
 		Run: func(cmd *cobra.Command, args []string) {
@@ -94,7 +95,8 @@ func voicesCommand(streams genericiooptions.IOStreams, load func() (*voices.Coll
 		},
 	}
 	for _, cmd := range []*cobra.Command{c, list} {
-		cmd.Flags().StringVar(&o.filter.Country, "country", "", "only voices from this country")
+		cmd.Flags().StringVar(&o.filter.Country, "country", "", "only voices from this country, by its name then or now")
+		cmd.Flags().StringVar(&o.filter.Region, "region", "", "only voices from this region, for example \"East Asia\" or Africa")
 		cmd.Flags().StringVar(&o.filter.Theme, "theme", "", "only voices on this theme, for example unpaid_work")
 		cmd.Flags().StringVar(&o.filter.Kind, "kind", "", "only this kind: story or fragment")
 	}
@@ -140,7 +142,7 @@ func (o *voicesOptions) load(load func() (*voices.Collection, error)) (*voices.C
 
 func noMatch(f voices.Filter) error {
 	var by []string
-	for _, p := range [][2]string{{"country", f.Country}, {"theme", f.Theme}, {"kind", f.Kind}} {
+	for _, p := range [][2]string{{"country", f.Country}, {"region", f.Region}, {"theme", f.Theme}, {"kind", f.Kind}} {
 		if p[1] != "" {
 			by = append(by, p[0]+" "+p[1])
 		}
@@ -285,6 +287,23 @@ func paragraphs(text string) []string {
 	return out
 }
 
+// columns is how wide a terminal draws s: a combining mark takes no column
+// of its own, and Chinese, Japanese and Korean characters take two.
+func columns(s string) int {
+	n := 0
+	for _, r := range s {
+		switch {
+		case unicode.In(r, unicode.Mn, unicode.Me, unicode.Cf):
+		case unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana, unicode.Hangul),
+			r >= 0x3000 && r <= 0x303f, r >= 0xff01 && r <= 0xff60: // their punctuation
+			n += 2
+		default:
+			n++
+		}
+	}
+	return n
+}
+
 // wrap breaks a paragraph at textWidth, keeping its own indent on the
 // first line and starting the next ones with indent. A word longer than a
 // line, such as a link, stays whole.
@@ -294,7 +313,7 @@ func wrap(p, indent string) string {
 	line := first
 	empty := true
 	for _, w := range strings.Fields(p) {
-		if !empty && utf8.RuneCountInString(line)+1+utf8.RuneCountInString(w) > textWidth {
+		if !empty && columns(line)+1+columns(w) > textWidth {
 			b.WriteString(line + "\n")
 			line, empty = indent, true
 		}

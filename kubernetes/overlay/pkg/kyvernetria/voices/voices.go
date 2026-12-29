@@ -377,14 +377,15 @@ func isLink(s string) bool {
 }
 
 // Filter narrows a collection; empty fields match everything.
-type Filter struct{ Country, Theme, Kind string }
+type Filter struct{ Country, Region, Theme, Kind string }
 
 // Matching returns the voices the filter lets through, sorted by ID.
 func (c *Collection) Matching(f Filter) []Voice {
 	var out []Voice
 	for _, v := range c.Voices {
 		if f.Kind != "" && !strings.EqualFold(v.Kind, f.Kind) ||
-			f.Country != "" && !v.from(f.Country) ||
+			f.Country != "" && !names(v.Country, f.Country) ||
+			f.Region != "" && !names(v.Region, f.Region) ||
 			f.Theme != "" && !v.about(f.Theme) {
 			continue
 		}
@@ -393,12 +394,12 @@ func (c *Collection) Matching(f Filter) []Voice {
 	return out
 }
 
-// from reports whether the voice is from a country: Mexico and New Spain
-// both find "Mexico (New Spain)".
-func (v *Voice) from(country string) bool {
-	now, then, _ := strings.Cut(strings.TrimSuffix(v.Country, ")"), " (")
-	for _, name := range []string{v.Country, now, then} {
-		if name != "" && strings.EqualFold(name, strings.TrimSpace(country)) {
+// names reports whether phrase stands in text as whole words: China is in
+// "Dunhuang (present-day China)", and Niger is not in "Nigeria".
+func names(text, phrase string) bool {
+	have, want := word.FindAllString(strings.ToLower(text), -1), word.FindAllString(strings.ToLower(phrase), -1)
+	for i := 0; len(want) > 0 && i+len(want) <= len(have); i++ {
+		if slices.Equal(have[i:i+len(want)], want) {
 			return true
 		}
 	}

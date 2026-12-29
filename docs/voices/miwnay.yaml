@@ -35,4 +35,5 @@ sources:
     publisher: Silk Road Seattle, University of Washington
     url: https://depts.washington.edu/silkroad/texts/sogdlet.html
     locator: Letter 1; Letter 3 with the marginal addition; introduction (find-spot and date)
+    primary: true
 stats: []

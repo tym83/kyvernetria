@@ -13,3 +13,16 @@ tree_minor() { # tree
   minor="${tag#v}"
   echo "${minor%.*}"
 }
+
+# go_version prints the Go release to build a checkout with: the one it pins,
+# or the first later patch without known vulnerabilities in the standard
+# library. 1.26.11, which Kubernetes 1.37.4 pins, has GO-2026-7049,
+# GO-2026-7051 and GO-2026-7052.
+go_version() { # tree
+  local pinned
+  pinned="$(cat "$1/.go-version")"
+  case "${pinned}" in
+    1.26.[0-9] | 1.26.1[01]) echo 1.26.12 ;;
+    *) echo "${pinned}" ;;
+  esac
+}

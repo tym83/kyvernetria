@@ -18,7 +18,7 @@ Each voice is one file, `<id>.yaml`:
 | `themes`, `tone` | Theme keys from the table below; `joy`, `hardship`, `mixed` or `ordinary` |
 | `worldview` | One line on what matters to her, written by the editors from the source; it is not a quotation |
 | `disputed`, `dispute_note` | `true` when sources disagree on a fact in the file, with the versions we found and the one we follow |
-| `sources` | `title`, `author`, `year`, `publisher`, `url` and `locator` (page, chapter or section) |
+| `sources` | `title`, `author`, `year`, `publisher`, `url` and `locator` (page, chapter or section). `primary: true` marks her own words, or a record made at the time, under the name of an editor or a translator; it is not needed when `author` names her |
 | `stats` | Identifiers of related facts in `stats.yaml` |
 
 `stats.yaml` is a list of facts with `id`, `themes` (a fact can stand without a voice), `claim`, `value`, `unit`, `year` (the year the data describe), `country` and `source`. A `source` has `title` and `url`, and a `locator` with the page when it is a report. `year` is the publication year when the source does not give one for the data.

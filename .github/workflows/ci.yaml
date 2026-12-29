@@ -65,11 +65,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Fetch Kubernetes ${{ matrix.tag }}
         run: git clone --quiet --depth 1 --branch ${{ matrix.tag }} https://github.com/kubernetes/kubernetes.git _work/k8s
+      - name: The Go release to build it with
+        id: go
+        run: |
+          source hack/lib.sh
+          echo "version=$(go_version _work/k8s)" >> "${GITHUB_OUTPUT}"
       # No build cache: a Kubernetes cache is several GB per minor, and
       # restoring and saving it costs more than it saves.
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version-file: _work/k8s/.go-version
+          go-version: ${{ steps.go.outputs.version }}
           cache: false
       - name: Apply Kyvernetria
         run: |

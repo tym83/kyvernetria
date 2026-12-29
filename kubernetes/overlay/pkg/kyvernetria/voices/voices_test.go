@@ -213,10 +213,20 @@ func TestStatRefSpellings(t *testing.T) {
 }
 
 func TestMatchingCountry(t *testing.T) {
-	c := &Collection{Voices: []Voice{{ID: "a", Country: "Mexico (New Spain)"}, {ID: "b", Country: "Nigeria"}}}
-	for country, want := range map[string]int{"mexico": 1, "New Spain": 1, "Mexico (New Spain)": 1, "Niger": 0, "nigeria": 1, "": 2} {
+	c := &Collection{Voices: []Voice{
+		{ID: "a", Country: "Mexico (New Spain)", Region: "Latin America and the Caribbean"},
+		{ID: "b", Country: "Nigeria", Region: "Africa"},
+		{ID: "c", Country: "Dunhuang (present-day China); a Sogdian", Region: "Central Asia"},
+		{ID: "d", Country: "China", Region: "East Asia"},
+	}}
+	for country, want := range map[string]int{"mexico": 1, "New Spain": 1, "Mexico (New Spain)": 1, "Niger": 0, "nigeria": 1, "China": 2, "?": 0, "": 4} {
 		if got := len(c.Matching(Filter{Country: country})); got != want {
 			t.Errorf("%q matches %d voices, want %d", country, got, want)
+		}
+	}
+	for region, want := range map[string]int{"africa": 1, "Asia": 2, "East Asia": 1, "latin america": 1, "Europe": 0} {
+		if got := len(c.Matching(Filter{Region: region})); got != want {
+			t.Errorf("region %q matches %d voices, want %d", region, got, want)
 		}
 	}
 }
