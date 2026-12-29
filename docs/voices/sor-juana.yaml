@@ -1,0 +1,54 @@
+id: sor-juana
+kind: story
+person: Sor Juana Inés de la Cruz
+born: '1651'
+died: '1695'
+country: Mexico (New Spain)
+region: Latin America and the Caribbean
+era: 17th century
+language: Spanish
+title: Philosophy in the kitchen
+text: >-
+  Before she was three, Juana followed her elder sister to a small school and told the teacher that her
+  mother wanted her to have lessons too. It was not true, but the teacher was charmed and taught her to
+  read. She stopped eating cheese because she had heard that it made people slow-witted. When she studied
+  grammar she cut off a length of her hair and set herself something to learn before it grew back; if
+  she failed, she cut it again. She became a nun, explaining that she felt a complete aversion to marriage
+  and that the convent was the most fitting life for a woman who wished to save her soul. Even there she
+  examined everything around her, from the path of a spinning top to the way an egg behaves in oil and
+  in syrup.
+quote: Si Aristóteles hubiera guisado, mucho más hubiera escrito.
+quote_translation: If Aristotle had cooked, he would have written much more.
+quote_license: public domain (own translation)
+themes:
+  - education
+  - faith
+  - work
+tone: mixed
+worldview: The wish to understand is a gift from God, and it works in the kitchen as well as in the library.
+disputed: true
+dispute_note: >-
+  Her year of birth. Tradition gives 1651; other scholars prefer 1648 because of a baptismal record found
+  later. Emil Volek's article of 2021 sets out the doubts about the evidence for 1648. The collection
+  gives the traditional year.
+sources:
+  - title: Respuesta de la poetisa a la muy ilustre Sor Filotea de la Cruz
+    author: Sor Juana Inés de la Cruz
+    year: '1691'
+    publisher: Proyecto Ensayo Hispánico
+    url: https://www.ensayistas.org/antologia/XVII/sorjuana/sorjuana1.htm
+    locator: passages beginning "Prosiguiendo en la narración de mi inclinación" and "Pues ¿qué os pudiera
+      contar"
+  - title: Respuesta a sor Filotea de la Cruz
+    author: Sor Juana Inés de la Cruz
+    year: '1691'
+    publisher: Wikisource (second copy of the text)
+    url: https://es.wikisource.org/wiki/Respuesta_a_sor_Filotea_de_la_Cruz
+    locator: same passages
+  - title: Sor Juana's birth and the Mexican racial imaginary
+    author: Emil Volek
+    year: '2021'
+    publisher: Laberinto Journal 14, Arizona State University
+    url: https://acmrs.asu.edu/sites/default/files/2022-07/v14_1_Laberinto_Volek.pdf
+    locator: opening paragraph (life dates)
+stats: []

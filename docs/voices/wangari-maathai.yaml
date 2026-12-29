@@ -1,0 +1,39 @@
+id: wangari-maathai
+kind: fragment
+person: Wangari Maathai
+born: '1940'
+died: '2011'
+country: Kenya
+region: Africa
+era: 20th century
+language: English
+title: Frogs' eggs in the stream
+text: >-
+  As a girl Wangari Maathai fetched water for her mother from a stream near their home. She took the strands
+  of frogs' eggs for beads, and they broke whenever she put her fingers under them. Later she watched
+  thousands of tadpoles in the clear water. In 2004 she told the Nobel audience that the stream had dried
+  up.
+quote: I would drink water straight from the stream.
+quote_license: short quotation; © The Nobel Foundation 2004
+themes:
+  - ordinary_day
+  - unpaid_work
+tone: mixed
+worldview: The land is an inheritance, and children are owed the same clear water.
+disputed: false
+dispute_note: null
+sources:
+  - title: Nobel Lecture, Oslo, December 10, 2004
+    author: Wangari Maathai
+    year: '2004'
+    publisher: The Nobel Foundation
+    url: https://www.nobelprize.org/prizes/peace/2004/maathai/lecture/
+    locator: closing section, from "As I conclude"
+  - title: 'Wangari Maathai: Facts'
+    author: The Nobel Foundation
+    year: null
+    publisher: NobelPrize.org
+    url: https://www.nobelprize.org/prizes/peace/2004/maathai/facts/
+    locator: life dates
+stats:
+  - water-collection-world

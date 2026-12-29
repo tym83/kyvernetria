@@ -1,0 +1,39 @@
+id: zitkala-sa
+kind: fragment
+person: Zitkala-Sa (Gertrude Simmons Bonnin), Yankton Dakota
+born: '1876'
+died: '1938'
+country: United States
+region: North America
+era: 19th century
+language: English
+title: Beads and quills
+text: >-
+  On bright mornings her mother spreads out coloured beads the way a painter arranges a palette, and the
+  girl beside her threads sinew with an awl. The design must be her own, and she has to finish whatever
+  she begins. Her mother leaves the choice of colours to her: she likes yellow on dark blue, or red with
+  myrtle green.
+quote: In the choice of colors she left me to my own taste.
+quote_license: public domain
+themes:
+  - education
+  - motherhood
+  - work
+tone: joy
+worldview: A child learns responsibility when an adult trusts her judgement.
+disputed: false
+dispute_note: null
+sources:
+  - title: American Indian Stories
+    author: Zitkala-Sa
+    year: '1921'
+    publisher: Project Gutenberg eBook 10376
+    url: https://www.gutenberg.org/ebooks/10376
+    locator: Impressions of an Indian Childhood, III. The Beadwork
+  - title: Zitkala-Ša (Red Bird / Gertrude Simmons Bonnin)
+    author: U.S. National Park Service
+    year: null
+    publisher: National Park Service
+    url: https://www.nps.gov/people/zitkala-sa.htm
+    locator: life dates
+stats: []

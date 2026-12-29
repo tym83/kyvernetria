@@ -1,0 +1,52 @@
+id: ruby-payne-scott
+kind: story
+person: Ruby Payne-Scott
+born: '1912'
+died: '1981'
+country: Australia
+region: Oceania
+era: 20th century
+language: English
+title: A marriage kept quiet
+text: >-
+  Ruby Payne-Scott worked on radar in wartime Sydney and then turned the same skills towards the Sun,
+  where she discovered three of the five categories of solar radio bursts. She also argued with her employer
+  about equal pay for women, about its dislike of shorts, and about a rule that let men smoke at work
+  but not women. Married women could not hold permanent posts in the Australian public service, so when
+  she married in 1944 she did not report it. Management found out in 1950 and moved her to temporary status.
+  She resigned in 1951, when she was pregnant and there was no maternity leave to take. In the 1960s she
+  went back to work, this time as a teacher of mathematics and science.
+quote: I am sorry to give up the research work I have been doing and also to leave the lab where I have
+  been happy
+quote_license: short quotation from her letter of resignation, as published by CSIRO
+themes:
+  - glass_ceiling
+  - pay_gap
+  - work
+  - motherhood
+tone: mixed
+worldview: Work she loves and a family belong in one life; the rule that separates them is wrong.
+disputed: false
+dispute_note: null
+sources:
+  - title: Payne-Scott, Ruby Violet (1912-1981)
+    author: Claire Hooker and W. M. Goss
+    year: '2012'
+    publisher: Australian Dictionary of Biography, vol. 18
+    url: https://adb.anu.edu.au/biography/paynescott-ruby-violet-15036
+    locator: whole entry
+  - title: 'International Women''s Day: Ruby Payne-Scott'
+    author: Australia Telescope National Facility
+    year: '2021'
+    publisher: CSIRO
+    url: https://www.atnf.csiro.au/?p=10117
+    locator: second paragraph (her letter of resignation)
+  - title: Payne-Scott, Ruby Violet (1912-1981)
+    author: The Encyclopedia of Women and Leadership in Twentieth-Century Australia
+    year: null
+    publisher: Australian Women's Archives Project
+    url: https://womenaustralia.info/leaders/biogs/WLE0692b.htm
+    locator: whole entry
+stats:
+  - earnings-ratio-us-2024
+  - women-in-parliaments-world

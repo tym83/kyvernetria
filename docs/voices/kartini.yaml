@@ -1,0 +1,45 @@
+id: kartini
+kind: story
+person: Raden Adjeng Kartini
+born: '1879'
+died: '1904'
+country: Indonesia (Java)
+region: Southeast Asia
+era: 19th-20th century
+language: Dutch
+title: Four years in the box
+text: >-
+  When Kartini, a regent's daughter in Java, turned twelve, custom required that she be kept at home until
+  a husband was chosen for her. For four years she saw nothing outside the walls; her comfort was Dutch
+  books and letters. In her sixteenth year she was let out, with no bridegroom waiting. In May 1899 she
+  wrote to a Dutch correspondent, Stella Zeehandelaar, that she wanted to study, to stand alone and never
+  to marry. She also asked whether she had the right to break the hearts of parents who had given her
+  nothing but love. Later she opened a small school for girls at home. In 1903 she married a man who shared
+  her plans, and by her translator's account the year that followed was a happy one. She died in 1904,
+  four days after the birth of her son.
+quote: I could leave my prison as a free human being and not chained to an unwelcome bridegroom.
+quote_license: public domain (English translation of 1920)
+themes:
+  - education
+  - love
+  - motherhood
+  - work
+tone: mixed
+worldview: She wants the freedom of the new age and also loves the people who keep her from it.
+disputed: false
+dispute_note: null
+sources:
+  - title: Letters of a Javanese Princess
+    author: Raden Adjeng Kartini; trans. Agnes Louise Symmers
+    year: '1920'
+    publisher: Project Gutenberg eBook 34647
+    url: https://www.gutenberg.org/ebooks/34647
+    locator: Letter I (Japara, 25 May 1899); translator's Introduction
+  - title: Kartini (1879-1904)
+    author: 'Women in World History: A Biographical Encyclopedia'
+    year: null
+    publisher: Encyclopedia.com
+    url: https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/kartini-1879-1904
+    locator: opening entry (life dates)
+stats:
+  - maternal-deaths-world

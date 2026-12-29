@@ -1,0 +1,32 @@
+id: claudia-severa
+kind: fragment
+person: Claudia Severa
+born: null
+died: null
+country: Roman Britain
+region: Europe
+era: c. AD 97-105
+language: Latin
+title: An invitation to a birthday
+text: >-
+  In Roman Britain, Claudia Severa writes to her friend Sulpicia Lepidina and asks her to come on 11 September,
+  because the birthday will be more enjoyable with Lepidina there. She passes on greetings from her husband
+  and her little son. A second hand, different from the one that wrote the letter, adds the farewell.
+quote: Farewell, sister, my dearest soul, as I hope to prosper
+quote_license: short quotation from the translation published by Roman Inscriptions of Britain; the Latin
+  original is in the public domain
+themes:
+  - friendship
+  - ordinary_day
+tone: joy
+worldview: A birthday is worth celebrating, and it is better with a friend in the room.
+disputed: false
+dispute_note: null
+sources:
+  - title: 'Tab. Vindol. 291: Birthday invitation of Sulpicia Lepidina'
+    author: Roman Inscriptions of Britain (edition after A. K. Bowman and J. D. Thomas)
+    year: null
+    publisher: Roman Inscriptions of Britain Online
+    url: https://romaninscriptionsofbritain.org/inscriptions/TabVindol291
+    locator: Translation, Front, second hand (m2); Dating
+stats: []

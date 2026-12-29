@@ -1,0 +1,60 @@
+id: li-qingzhao
+kind: story
+person: Li Qingzhao
+born: '1084'
+died: c. 1155
+country: China
+region: East Asia
+era: 11th-12th century
+language: Chinese
+title: Tea for whoever remembers the page
+text: >-
+  Li Qingzhao married Zhao Mingcheng in 1101, when he was a student. Twice a month they pawned clothes,
+  walked to the Xiangguo monastery and brought home fruit and rubbings of old inscriptions, which they
+  studied side by side. In the evenings they brewed tea and played a game: whoever could say in which
+  book, on which page and in which line a passage stood would drink first. When she won, she laughed so
+  hard that the tea spilled over her gown. War ended that life. They fled south with fifteen carts of
+  books, the collection they had left behind in Qingzhou burned, and in 1129 her husband died of an illness.
+  Most of what remained was lost as she fled on alone. In the afterword to his catalogue of inscriptions
+  she set down the whole story as a lesson to later collectors.
+quote: 有有必有無，有聚必有散
+quote_translation: Where there is having there must be losing; where there is gathering there must be
+  scattering
+quote_license: public domain (own translation)
+themes:
+  - love
+  - education
+  - ordinary_day
+tone: mixed
+worldview: What is gathered will be scattered; that is the usual order of things, and it does not cancel
+  the joy.
+disputed: true
+dispute_note: >-
+  Her life dates. The Academy of American Poets gives 1084 and a death during or after 1155; the Library
+  of Congress heading gives 1081 to approximately 1141. The collection follows the first.
+sources:
+  - title: 金石錄後序 (Afterword to Records on Metal and Stone)
+    author: 李清照 (Li Qingzhao)
+    year: c. 1134
+    publisher: Wikisource
+    url: https://zh.wikisource.org/zh-hant/金石錄後序_(李清照)
+    locator: whole text; the quotation is in the closing paragraph
+  - title: The Works of Li Qingzhao, trans. Ronald Egan (excerpt)
+    author: Li Qingzhao; trans. Ronald Egan
+    year: '2019'
+    publisher: De Gruyter; excerpt hosted by the University of Warwick
+    url: https://warwick.ac.uk/fac/arts/modernlanguages/news/events/fallingskies/human/li_qingzhao_afterword_and_poems.pdf
+    locator: pp. 69-77 of the book, section 2.3
+  - title: Li Qingzhao
+    author: Academy of American Poets
+    year: null
+    publisher: Poets.org
+    url: https://poets.org/poet/li-qingzhao
+    locator: biography (life dates)
+  - title: 'Library of Congress Name Authority File: Li, Qingzhao, 1081-approximately 1141'
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress
+    url: https://id.loc.gov/authorities/names/label/Li%2C%20Qingzhao%2C%201081-approximately%201141
+    locator: authorized heading (life dates)
+stats: []
