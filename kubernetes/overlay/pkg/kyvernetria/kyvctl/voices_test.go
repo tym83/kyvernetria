@@ -64,9 +64,9 @@ func TestVoicesShowsOneWithSources(t *testing.T) {
 			t.Fatalf("%v: %s", args, failure)
 		}
 		for _, want := range []string{
-			"A fixture speaks\nAda Fixture (1901–c. 1980) · Test Region, Testland · 20th century\n",
+			"A fixture speaks\nAda Fixture (1901–c. 1980) · Testland, Test Region · 20th century\n",
 			"“I am a fixture.”",
-			"41.5% (Testland, 2023).",
+			"41.5%. Testland, 2023.",
 			"Fixture, Ada, My Life as a Fixture, Test Press, 1950, 12. https://example.org/ada",
 		} {
 			if !strings.Contains(flat(out), flat(want)) {
@@ -87,10 +87,10 @@ func TestVoicesShowsOneWithSources(t *testing.T) {
 
 func TestStatStatesItsFigureOnce(t *testing.T) {
 	for want, s := range map[string]voices.Stat{
-		"About 260 000 women died (World, 2023).\n":      {Claim: "About 260 000 women died.", Value: "260000", Unit: "women"},
-		"Women did 76.2 per cent of it (World, 2023).\n": {Claim: "Women did 76.2 per cent of it.", Value: "76.2", Unit: "% of hours"},
-		"Women's share: 30.5% of managers (World, 2023)": {Claim: "Women's share", Value: "30.5", Unit: "% of managers"},
-		"Out of work: 708 million (World, 2023)":         {Claim: "Out of work", Value: "708", Unit: "million"},
+		"About 260 000 women died. World, 2023.\n":       {Claim: "About 260 000 women died.", Value: "260000", Unit: "women"},
+		"Women did 76.2 per cent of it. World, 2023.\n":  {Claim: "Women did 76.2 per cent of it.", Value: "76.2", Unit: "% of hours"},
+		"Women's share: 30.5% of managers. World, 2023.": {Claim: "Women's share", Value: "30.5", Unit: "% of managers"},
+		"Out of work: 708 million. World, 2023.":         {Claim: "Out of work", Value: "708", Unit: "million"},
 	} {
 		s.Country, s.Year = "World", "2023"
 		var out bytes.Buffer
@@ -185,7 +185,7 @@ func TestVoicesFlag(t *testing.T) {
 		theme string
 		want  []string
 	}{
-		"both":          {fixtures, voices.ThemeSafety, []string{"41.5% (Testland, 2023)", "Ada Fixture", "kyvctl voices show ada-fixture"}},
+		"both":          {fixtures, voices.ThemeSafety, []string{"41.5%. Testland, 2023.", "Ada Fixture", "kyvctl voices show ada-fixture"}},
 		"no statistic":  {fixtures, voices.ThemePayGap, []string{"Bea Fixture"}},
 		"nobody on it":  {fixtures, voices.ThemeGlassCeiling, []string{"no voice on glass_ceiling yet"}},
 		"no collection": {noVoices, voices.ThemeSafety, []string{"This kyvctl was built without the voices collection"}},

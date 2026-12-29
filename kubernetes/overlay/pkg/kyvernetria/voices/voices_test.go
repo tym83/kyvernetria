@@ -211,3 +211,12 @@ func TestStatRefSpellings(t *testing.T) {
 		t.Error("an unknown field in a reference is accepted")
 	}
 }
+
+func TestMatchingCountry(t *testing.T) {
+	c := &Collection{Voices: []Voice{{ID: "a", Country: "Mexico (New Spain)"}, {ID: "b", Country: "Nigeria"}}}
+	for country, want := range map[string]int{"mexico": 1, "New Spain": 1, "Mexico (New Spain)": 1, "Niger": 0, "nigeria": 1, "": 2} {
+		if got := len(c.Matching(Filter{Country: country})); got != want {
+			t.Errorf("%q matches %d voices, want %d", country, got, want)
+		}
+	}
+}

@@ -209,7 +209,7 @@ func renderVoice(out io.Writer, v voices.Voice) {
 	}
 	place := v.Country
 	if v.Region != "" {
-		place = v.Region + ", " + place
+		place += ", " + v.Region
 	}
 	who = append(who, place)
 	if v.Era != "" {
@@ -243,7 +243,7 @@ func renderStat(out io.Writer, s voices.Stat) {
 		}
 		line += s.Unit
 	}
-	fmt.Fprintln(out, wrap(fmt.Sprintf("%s (%s, %s).", strings.TrimSpace(line), s.Country, s.Year), ""))
+	fmt.Fprintln(out, wrap(fmt.Sprintf("%s. %s, %s.", strings.TrimSpace(line), s.Country, s.Year), ""))
 	fmt.Fprintf(out, "  %s\n", citation(s.Source))
 }
 

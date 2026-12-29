@@ -384,13 +384,25 @@ func (c *Collection) Matching(f Filter) []Voice {
 	var out []Voice
 	for _, v := range c.Voices {
 		if f.Kind != "" && !strings.EqualFold(v.Kind, f.Kind) ||
-			f.Country != "" && !strings.EqualFold(v.Country, f.Country) ||
+			f.Country != "" && !v.from(f.Country) ||
 			f.Theme != "" && !v.about(f.Theme) {
 			continue
 		}
 		out = append(out, v)
 	}
 	return out
+}
+
+// from reports whether the voice is from a country: Mexico and New Spain
+// both find "Mexico (New Spain)".
+func (v *Voice) from(country string) bool {
+	now, then, _ := strings.Cut(strings.TrimSuffix(v.Country, ")"), " (")
+	for _, name := range []string{v.Country, now, then} {
+		if name != "" && strings.EqualFold(name, strings.TrimSpace(country)) {
+			return true
+		}
+	}
+	return false
 }
 
 func (v *Voice) about(theme string) bool { return hasTheme(v.Themes, theme) }
