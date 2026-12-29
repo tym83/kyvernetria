@@ -14,7 +14,8 @@ text: >-
   gives no translation of them.
 quote: Gyða segir at þú gakk heim
 quote_translation: Gyða says that you should go home
-quote_license: public domain (normalised text and translation as given by Rundata-net)
+quote_license: Open Database License, contents under the Database Contents License (Scandinavian
+  Runic-text Database); the runic original is in the public domain
 themes:
   - ordinary_day
 tone: ordinary
@@ -28,4 +29,10 @@ sources:
     publisher: Rundata-net
     url: https://rundata.info/inscription/n-b149/
     locator: normalisation and translation, sides A and B; object, material and location
+  - title: Scandinavian Runic-text Database
+    author: Department of Scandinavian Languages, Uppsala University
+    year: null
+    publisher: Uppsala Runforum
+    url: https://www.runforum.nordiska.uu.se/en/srd/
+    locator: copyright notice (licence of the data that Rundata-net shows)
 stats: []

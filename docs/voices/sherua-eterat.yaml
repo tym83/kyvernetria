@@ -18,7 +18,7 @@ quote_license: CC BY-SA 3.0 (State Archives of Assyria Online, adapted from the 
 themes:
   - education
 tone: ordinary
-worldview: What people say about an unwritten tablet touches the name of the king's eldest daughter.
+worldview: People will talk if the crown prince's wife does not write her tablet.
 disputed: false
 dispute_note: null
 sources:
@@ -27,5 +27,11 @@ sources:
     year: '2002'
     publisher: State Archives of Assyria Online; copy kept by the Internet Archive
     url: https://web.archive.org/web/20230131231049/http://oracc.museum.upenn.edu/saao/saa16/P334196/html
-    locator: tablet K 01619b, obverse 1 to reverse 7; catalogue details
+    locator: obverse 1 to reverse 7; licence at the foot of the page
+  - title: 'SAA 16, 028 (P334196)'
+    author: Cuneiform Digital Library Initiative
+    year: null
+    publisher: Cuneiform Digital Library Initiative
+    url: https://cdli.earth/artifacts/334196
+    locator: catalogue entry (tablet K 01619b, found at Nineveh)
 stats: []
