@@ -48,17 +48,26 @@ func container(name, image, cpu, mem, cpuLimit, memLimit string) corev1.Containe
 	return corev1.Container{Name: name, Image: image, Resources: corev1.ResourceRequirements{Requests: list(cpu, mem), Limits: list(cpuLimit, memLimit)}}
 }
 
+// meta identifies an object, owned by the controller if one is given.
+func meta(ns, name string, controller ...metav1.OwnerReference) metav1.ObjectMeta {
+	for i := range controller {
+		yes := true
+		controller[i].Controller = &yes
+	}
+	return metav1.ObjectMeta{Namespace: ns, Name: name, UID: types.UID(ns + "/" + name), OwnerReferences: controller}
+}
+
 // runningPod is a Ready pod on node-1 controlled by kind/owner.
 func runningPod(ns, name, kind, owner string, containers ...corev1.Container) corev1.Pod {
 	p := corev1.Pod{
-		Namespace: ns, Name: name, UID: types.UID(ns + "/" + name), Labels: map[string]string{},
-		Spec:   corev1.PodSpec{NodeName: "node-1", Containers: containers},
-		Status: corev1.PodStatus{Phase: corev1.PodRunning, Conditions: []corev1.PodCondition{{Type: corev1.PodReady, Status: corev1.ConditionTrue}}},
+		ObjectMeta: meta(ns, name),
+		Spec:       corev1.PodSpec{NodeName: "node-1", Containers: containers},
+		Status:     corev1.PodStatus{Phase: corev1.PodRunning, Conditions: []corev1.PodCondition{{Type: corev1.PodReady, Status: corev1.ConditionTrue}}},
 	}
 	if kind != "" {
-		yes := true
-		p.OwnerReferences = []metav1.OwnerReference{{APIVersion: "apps/v1", Kind: kind, Name: owner, UID: types.UID(ns + "/" + owner), Controller: &yes}}
+		p.ObjectMeta = meta(ns, name, metav1.OwnerReference{APIVersion: "apps/v1", Kind: kind, Name: owner, UID: types.UID(ns + "/" + owner)})
 	}
+	p.Labels = map[string]string{}
 	return p
 }
 
@@ -106,14 +115,10 @@ func TestHousework(t *testing.T) {
 		runningPod("shop", "report-2-x", "Job", "report-2", container("r", "r", "200m", "", "", "")),
 		runningPod("shop", "migrate-x", "Job", "migrate", container("m", "m", "1", "", "", "")),
 	}
-	yes := true
-	cj := batchv1.CronJob{Namespace: "shop", Name: "report", UID: "cj", Spec: batchv1.CronJobSpec{Schedule: "*/10 * * * *"}}
+	cj := batchv1.CronJob{ObjectMeta: meta("shop", "report"), Spec: batchv1.CronJobSpec{Schedule: "*/10 * * * *"}}
 	cj.Spec.JobTemplate.Spec.Template.Spec.Containers = []corev1.Container{container("r", "r", "200m", "64Mi", "", "")}
 	job := func(name string, took time.Duration) batchv1.Job {
-		j := batchv1.Job{
-			Namespace: "shop", Name: name, UID: types.UID("shop/" + name),
-			OwnerReferences: []metav1.OwnerReference{{Kind: "CronJob", Name: "report", UID: "cj", Controller: &yes}},
-		}
+		j := batchv1.Job{ObjectMeta: meta("shop", name, metav1.OwnerReference{Kind: "CronJob", Name: "report", UID: cj.UID})}
 		if took > 0 {
 			start, end := metav1.NewTime(now), metav1.NewTime(now.Add(took))
 			j.Status.StartTime, j.Status.CompletionTime = &start, &end
@@ -190,7 +195,7 @@ container_memory_usage_bytes{%[6]s} 1e6 %[1]d
 
 func TestCeiling(t *testing.T) {
 	t0 := time.Date(2026, 12, 29, 12, 0, 0, 0, time.UTC)
-	node := &corev1.Node{Name: "node-1", Status: corev1.NodeStatus{Capacity: list("4", "8Gi")}}
+	node := &corev1.Node{ObjectMeta: meta("", "node-1"), Status: corev1.NodeStatus{Capacity: list("4", "8Gi")}}
 	api := runningPod("shop", "api-1", "StatefulSet", "api", container("api", "api", "100m", "", "200m", ""))
 	free := runningPod("shop", "free-1", "StatefulSet", "free", container("free", "free", "100m", "", "", ""))
 	client := fake.NewClientset(node, &api, &free)

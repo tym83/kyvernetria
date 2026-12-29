@@ -28,7 +28,8 @@ import (
 func TestKyvernetriaSchedulingMessage(t *testing.T) {
 	const upstream = "0/3 nodes are available: 3 Insufficient cpu."
 	noRoom := &framework.FitError{NumAllNodes: 3, Diagnosis: framework.Diagnosis{PreFilterMsg: "Insufficient cpu"}}
-	pending := &corev1.Pod{Namespace: "shop", Name: "api"}
+	pending := &corev1.Pod{}
+	pending.Namespace, pending.Name = "shop", "api"
 	running := pending.DeepCopy()
 	running.Spec.NodeName = "node-1" // a deferred in-place resize being retried
 

@@ -39,16 +39,14 @@ import (
 
 func readyNode(name string) *corev1.Node {
 	return &corev1.Node{
-		Name:   name,
-		Status: corev1.NodeStatus{Conditions: []corev1.NodeCondition{{Type: corev1.NodeReady, Status: corev1.ConditionTrue}}},
+		ObjectMeta: meta("", name),
+		Status:     corev1.NodeStatus{Conditions: []corev1.NodeCondition{{Type: corev1.NodeReady, Status: corev1.ConditionTrue}}},
 	}
 }
 
 func endpointSlice(service string, pods ...*corev1.Pod) *discoveryv1.EndpointSlice {
-	s := &discoveryv1.EndpointSlice{
-		Namespace: "shop", Name: service + "-1",
-		Labels: map[string]string{discoveryv1.LabelServiceName: service},
-	}
+	s := &discoveryv1.EndpointSlice{ObjectMeta: meta("shop", service+"-1")}
+	s.Labels = map[string]string{discoveryv1.LabelServiceName: service}
 	for _, p := range pods {
 		ready := podReady(p)
 		s.Endpoints = append(s.Endpoints, discoveryv1.Endpoint{
@@ -255,7 +253,8 @@ func TestWalkHomeBlockedByBudget(t *testing.T) {
 func TestWalkHomeRefusesToStart(t *testing.T) {
 	bare := runningPod("shop", "bare", "", "")
 	scratch := runningPod("shop", "scratch", "StatefulSet", "scratch")
-	scratch.Spec.Volumes = []corev1.Volume{{Name: "tmp", EmptyDir: &corev1.EmptyDirVolumeSource{}}}
+	emptyDir := corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{}}
+	scratch.Spec.Volumes = []corev1.Volume{{Name: "tmp", VolumeSource: emptyDir}}
 	fine := runningPod("shop", "fine", "StatefulSet", "fine")
 	closed := readyNode("node-2")
 	closed.Spec.Unschedulable = true
@@ -324,8 +323,8 @@ func TestWalkHomeDryRun(t *testing.T) {
 	b.Labels["app"] = "b"
 	job := runningPod("shop", "job", "Job", "job")
 	pdb := &policyv1.PodDisruptionBudget{
-		Namespace: "shop", Name: "keep-b",
-		Spec: policyv1.PodDisruptionBudgetSpec{Selector: &metav1.LabelSelector{MatchLabels: map[string]string{"app": "b"}}},
+		ObjectMeta: meta("shop", "keep-b"),
+		Spec:       policyv1.PodDisruptionBudgetSpec{Selector: &metav1.LabelSelector{MatchLabels: map[string]string{"app": "b"}}},
 	}
 	v := newVillage(t, readyNode("node-1"), readyNode("node-2"), &a, &b, &job, pdb, endpointSlice("a", &a))
 	w, out := v.walk(time.Second)
@@ -344,12 +343,8 @@ func TestWalkHomeDryRun(t *testing.T) {
 }
 
 func TestArrivalFollowsTheDeployment(t *testing.T) {
-	yes := true
 	set := func(name string) *appsv1.ReplicaSet {
-		return &appsv1.ReplicaSet{
-			Namespace: "shop", Name: name, UID: types.UID("shop/" + name),
-			OwnerReferences: []metav1.OwnerReference{{Kind: "Deployment", Name: "web", UID: "web", Controller: &yes}},
-		}
+		return &appsv1.ReplicaSet{ObjectMeta: meta("shop", name, metav1.OwnerReference{Kind: "Deployment", Name: "web", UID: "web"})}
 	}
 	old := runningPod("shop", "web-1-x", "ReplicaSet", "web-1")
 	next := runningPod("shop", "web-2-x", "ReplicaSet", "web-2") // a rollout began on the way

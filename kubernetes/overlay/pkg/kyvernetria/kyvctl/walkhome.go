@@ -388,11 +388,12 @@ func (w *walk) pause(ctx context.Context) error {
 // own grace period, and waits while a budget says not yet. gone is true if
 // the pod wasn't there any more.
 func (w *walk) evict(ctx context.Context, pod *corev1.Pod, deadline time.Time) (gone bool, err error) {
+	leaving := metav1.ObjectMeta{Name: pod.Name, Namespace: pod.Namespace}
 	said := false
 	for {
 		// The UID makes sure that the pod we mean is the one that leaves.
 		err := w.client.PolicyV1().Evictions(pod.Namespace).Evict(ctx, &policyv1.Eviction{
-			Name: pod.Name, Namespace: pod.Namespace,
+			ObjectMeta:    leaving,
 			DeleteOptions: &metav1.DeleteOptions{Preconditions: &metav1.Preconditions{UID: &pod.UID}},
 		})
 		switch {
