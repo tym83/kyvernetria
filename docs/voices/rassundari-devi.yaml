@@ -1,0 +1,48 @@
+id: rassundari-devi
+kind: story
+person: Rassundari Devi
+born: '1810'
+died: '1900'
+country: Bengal (now Bangladesh)
+region: South Asia
+era: 19th century
+language: Bengali
+title: A page under the veil
+text: >-
+  Rassundari Devi dreamed that she was reading a sacred book, the Chaitanya Bhagavata, at a time
+  when most people thought learning wrong for girls. One day her husband left his copy near her in
+  the kitchen. She later took out one leaf and hid it under the firewood there. While she cooked,
+  she held the leaf in her left hand and sometimes looked at it under her veil, but she could not
+  recognise a single letter. So she also hid one of the palm leaves on which her eldest son wrote.
+  She compared the two with the letters that she remembered from sitting in a schoolroom as a child.
+  After many days and much effort she could read the book, slowly.
+quote: চোরের মত যেন বন্দী হইয়াই থাকি, তাই বলিয়া কি বিদ্যা শিক্ষাতেও দোষ ?
+quote_translation: We stay shut in like thieves; does that make even learning a fault?
+quote_license: public domain (own translation)
+themes:
+  - education
+  - faith
+  - unpaid_work
+tone: mixed
+worldview: What little she learned, she owed to God's favour.
+disputed: true
+dispute_note: >-
+  She writes that she was born in the month of Chaitra 1216 of the Bengali calendar (spring 1810)
+  and had learned to read by the age of 25. The publisher's note in the 1959 edition gives 1801 as
+  the year of birth and says that she finished learning after the birth of her twelve children. The
+  Library of Congress gives 1809 as the year of birth. We follow her own date. Both the note and the
+  Library give 1900 as the year of her death.
+sources:
+  - title: আমার জীবন (My Life)
+    author: Rassundari Devi
+    year: '1959'
+    publisher: College Street Publication, Calcutta (scan and transcription at Bengali Wikisource)
+    url: https://bn.wikisource.org/wiki/নির্ঘণ্ট:আমার_জীবন.djvu
+    locator: pp. 41-47 and 126 (scan pages 55-61 and 140); publisher's note, scan page 12
+  - title: Rāsasundarī Dāsī, 1809-1900
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress Name Authority File
+    url: https://id.loc.gov/authorities/names/n85106814
+    locator: life dates in the heading; "Rassundari Devi" is listed as a variant name
+stats: []

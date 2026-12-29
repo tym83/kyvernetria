@@ -1,0 +1,54 @@
+id: ba-huyen-thanh-quan
+kind: fragment
+person: Bà Huyện Thanh Quan
+born: null
+died: null
+country: Vietnam
+region: Southeast Asia
+era: 19th century
+language: Vietnamese
+title: Evening at Ngang Pass
+text: >-
+  She reached Ngang Pass as the sun was going down. Plants pushed in among the rocks, and leaves among the
+  flowers. Below the hill a few woodcutters were bending, and by the river stood a few market houses. The
+  birds' calls made her long for her country and her home. She stopped before the sky, the hills and the
+  water.
+quote: 'Dừng chân đứng lại: trời, non, nước, Một mảnh tình riêng ta với ta.'
+quote_translation: 'I stop and stand: sky, hills, water; a piece of feeling of my own, me with myself.'
+quote_license: public domain (own translation)
+themes:
+  - ordinary_day
+tone: mixed
+worldview: On the road she thinks of her country and her home, and keeps the feeling to herself.
+disputed: true
+dispute_note: >-
+  Printed versions of the poem differ. The 1930 anthology has "chợ mấy nhà" (a few market houses),
+  and some readers prefer "rợ mấy nhà" (a few houses of hill people). The author page at Vietnamese
+  Wikisource gives her dates as 1805-1848, but the anthology gives none and the Library of Congress
+  says only that she was active in the 19th century, so the years are left out.
+sources:
+  - title: Qua Đèo Ngang, in Quốc văn trích diễm
+    author: Bà Huyện Thanh Quan; anthology by Dương Quảng Hàm
+    year: '1930'
+    publisher: Vietnamese Wikisource (scan and transcription)
+    url: https://vi.wikisource.org/wiki/Quốc_văn_trích_diễm/15
+    locator: poem 15, p. 16
+  - title: Qua đèo Ngang (Bà Huyện Thanh Quan)
+    author: Bà Huyện Thanh Quan
+    year: null
+    publisher: Vietnamese Wikisource
+    url: https://vi.wikisource.org/wiki/Qua_đèo_Ngang_(Bà_Huyện_Thanh_Quan)
+    locator: note on line 4
+  - title: Bà Huyện Thanh Quan (author page)
+    author: Wikisource contributors
+    year: null
+    publisher: Vietnamese Wikisource
+    url: https://vi.wikisource.org/wiki/Tác_gia:Bà_Huyện_Thanh_Quan
+    locator: life dates
+  - title: Bà Huyện Thanh Quan, active 19th century
+    author: Library of Congress
+    year: null
+    publisher: Library of Congress Name Authority File
+    url: https://id.loc.gov/authorities/names/n93107277
+    locator: heading
+stats: []

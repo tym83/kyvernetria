@@ -1,0 +1,33 @@
+id: edna-deacon
+kind: fragment
+person: Edna Deacon
+born: null
+died: null
+country: United States (Alaska)
+region: North America
+era: 20th century
+language: Deg Xinag and English
+title: Muskrat with potatoes
+text: >-
+  When Edna Deacon was small, her family went to spring camp on the Innoko River. Early in the morning,
+  while the snow was still frozen hard, she and her older sister hauled wood, and their mother knitted a dip
+  net. Muskrats were smoked for two days. Then her mother cooked them with potatoes that she had carried to
+  camp.
+quote: Getiy liniyh!
+quote_translation: Really tasty!
+quote_license: short quotation; no licence stated, treated as under copyright
+themes:
+  - ordinary_day
+  - unpaid_work
+tone: joy
+worldview: Spring camp was hard work, and the food there was very good.
+disputed: false
+dispute_note: null
+sources:
+  - title: Tr'eqay (Spring camp)
+    author: Edna Deacon; recorded by Alice Taff and Donna Miller MacAlpine, translated by all three
+    year: '2002'
+    publisher: University of Alaska Southeast, Deg Xinag transcripts
+    url: https://uas.alaska.edu/arts_sciences/humanities/alaska-native-studies/alaska-native-languages/deg-xinag/transcripts/edna-deacon/spring-camp.pdf
+    locator: pp. 1-2 and 8-9
+stats: []

@@ -1,0 +1,41 @@
+id: naunakhte
+kind: fragment
+person: Naunakhte
+born: null
+died: null
+country: Egypt
+region: Africa
+era: c. 1150 BC
+language: Egyptian
+title: I have grown old, and see
+text: >-
+  Naunakhte stated her will before the court of Deir el-Medina, a village of craftsmen, and it was preserved
+  on papyrus. She had raised eight children, she said, and given them a household outfit. Now she was old.
+  Those who had cared for her would receive her things, and those who had not would receive nothing of hers.
+quote: Now see, I have grown old, and see, they are not taking care of me in turn.
+quote_license: short quotation from the copyrighted translation by Koenraad Donker van Heel, as printed
+  in the cited review; the Egyptian original is in the public domain
+themes:
+  - old_age
+  - motherhood
+tone: mixed
+worldview: A mother gives her things to the children who cared for her.
+disputed: true
+dispute_note: >-
+  Which children were cut off. The review of Donker van Heel's book counts three, two daughters and one son.
+  The encyclopedia article counts four names, because Menet-nakhte stands in the list of heirs as well as in
+  the list of the disinherited. The encyclopedia article cannot explain this. The retelling gives no number.
+sources:
+  - title: Mrs. Naunakhte (review of Koenraad Donker van Heel, Mrs. Naunakhte & Family)
+    author: Nicky van de Beek
+    year: '2017'
+    publisher: nickyvandebeek.com
+    url: https://nickyvandebeek.com/2017/02/mrs-naunakhte/
+    locator: first paragraph; paragraph beginning "Thus it was on a fine day" and the quotation after it
+  - title: Naunakhte
+    author: Encyclopedia.com
+    year: null
+    publisher: Encyclopedia.com
+    url: https://encyclopedia.com/history/news-wires-white-papers-and-books/naunakhte
+    locator: sections "Widowhood" and "A Contradiction"
+stats: []
