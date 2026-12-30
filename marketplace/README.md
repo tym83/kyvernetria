@@ -48,7 +48,7 @@ The images themselves would start there: x-inactivation is installed in them und
 4. The first control plane node runs `kubeadm init`, but only if none of the others serves the API. All other nodes join, as does a node that lost its disk. `bootstrap.sh` first removes the etcd member and the Node of its predecessor.
 5. The first node installs flannel in a namespace marked `kyvernetria.io/self=true`, because the Immunity plugin would refuse its pods, and gives the administrator the role `cluster-admin`.
 
-In our sandbox, machines with a CPU limit of 0.6 to 0.7 cores for two vCPUs froze several times on two of the hosts and never on a third. We have not found the cause. As a precaution the machines restart themselves when their kernel detects a lockup, which keeps the disk. A machine that has frozen altogether has to be restarted from Cozystack, and then installs itself again.
+Leave `cpuLimit` empty. In our sandbox, three control plane nodes and a worker with whole vCPUs were installed and in use in three and a half minutes. Machines limited to 0.6 to 0.7 cores for two vCPUs froze several times on two of the hosts. We have not found the cause. As a precaution the machines restart themselves when their kernel detects a lockup, which keeps the disk. A machine that has frozen altogether has to be restarted from Cozystack, and then installs itself again.
 
 ## The handbook and the labs
 
