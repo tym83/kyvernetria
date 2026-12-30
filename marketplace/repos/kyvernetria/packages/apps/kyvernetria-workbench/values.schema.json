@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kyvernetria-workbench",
+  "type": "object",
+  "$comment": "The root is open on purpose: Cozystack adds its own keys, _cluster and _namespace, to the values of every application.",
+  "properties": {
+    "cluster": {
+      "type": "boolean",
+      "default": true,
+      "description": "Order a Kyvernetria cluster."
+    },
+    "workers": {
+      "type": "integer",
+      "default": 1,
+      "description": "Worker nodes of the cluster.",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "storageClass": {
+      "type": "string",
+      "default": "",
+      "description": "StorageClass of the nodes' persistent disks. Empty means that a node loses its disk, etcd included, whenever its virtual machine restarts."
+    },
+    "handbook": {
+      "type": "boolean",
+      "default": true,
+      "description": "Order the handbook."
+    },
+    "handbookHost": {
+      "type": "string",
+      "default": "",
+      "description": "Name under which the handbook is published outside. Empty means not at all."
+    },
+    "lab": {
+      "type": "boolean",
+      "default": true,
+      "description": "Order the labs."
+    },
+    "labHost": {
+      "type": "string",
+      "default": "",
+      "description": "Name under which the labs are published outside. Empty means not at all."
+    },
+    "ingressClassName": {
+      "type": "string",
+      "default": "",
+      "description": "Ingress class for both names. Empty means the cluster's default."
+    },
+    "artifactPrefix": {
+      "type": "string",
+      "default": "kyvernetria-apps-default",
+      "description": "Common prefix of the artifact names of this repository. It changes only if the repository is connected under another name.",
+      "minLength": 1
+    },
+    "artifactNamespace": {
+      "type": "string",
+      "default": "cozy-system",
+      "description": "Namespace of the artifacts.",
+      "minLength": 1
+    }
+  }
+}

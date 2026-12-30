@@ -1,0 +1,37 @@
+##
+## @section Parts
+##
+
+## @param {bool} cluster=true - Order a Kyvernetria cluster.
+cluster: true
+
+## @param {int} workers=1 - Worker nodes of the cluster.
+workers: 1
+
+## @param {string} [storageClass] - StorageClass of the nodes' persistent disks. Empty means that a node loses its disk, etcd included, whenever its virtual machine restarts.
+storageClass: ""
+
+## @param {bool} handbook=true - Order the handbook.
+handbook: true
+
+## @param {string} [handbookHost] - Name under which the handbook is published outside. Empty means not at all.
+handbookHost: ""
+
+## @param {bool} lab=true - Order the labs.
+lab: true
+
+## @param {string} [labHost] - Name under which the labs are published outside. Empty means not at all.
+labHost: ""
+
+## @param {string} [ingressClassName] - Ingress class for both names. Empty means the cluster's default.
+ingressClassName: ""
+
+##
+## @section Charts of the parts
+##
+
+## @param {string} artifactPrefix=kyvernetria-apps-default - Common prefix of the artifact names of this repository. It changes only if the repository is connected under another name.
+artifactPrefix: kyvernetria-apps-default
+
+## @param {string} artifactNamespace=cozy-system - Namespace of the artifacts.
+artifactNamespace: cozy-system

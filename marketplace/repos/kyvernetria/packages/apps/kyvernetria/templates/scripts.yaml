@@ -1,0 +1,25 @@
+{{- $sums := index (.Files.Get "files/releases.yaml" | fromYaml) .Values.version }}
+{{- if not $sums }}{{ fail (printf "files/releases.yaml has no checksums for %s" .Values.version) }}{{ end }}
+{{- $nodes := list }}
+{{- range $i := until (int .Values.controlPlane.replicas) }}
+{{- $nodes = append $nodes (printf "%s-cp-%d.%s-nodes.%s.svc" $.Release.Name $i $.Release.Name $.Release.Namespace) }}
+{{- end }}
+{{- $names := list .Release.Name (printf "%s.%s" .Release.Name .Release.Namespace) (include "kyvernetria.apiName" .) }}
+{{- with .Values.host }}{{ $names = append $names . }}{{ end }}
+# What every node runs at its first boot. Nothing here is secret: keys and the
+# join token are in Secrets, which the nodes get as separate disks.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-scripts
+  labels: {{- include "kyvernetria.labels" . | nindent 4 }}
+data:
+  node.env: |
+    RELEASE={{ .Values.version }}
+    SHA256_AMD64={{ $sums.amd64 }}
+    SHA256_ARM64={{ $sums.arm64 }}
+    CONTROL_PLANES="{{ join " " $nodes }}"
+    API_NAMES="{{ join " " $names }}"
+  bootstrap.sh: {{ .Files.Get "files/bootstrap.sh" | toJson }}
+  kubeadm-config.py: {{ .Files.Get "files/kubeadm-config.py" | toJson }}
+  flannel.yaml: {{ .Files.Get "files/flannel.yaml" | toJson }}

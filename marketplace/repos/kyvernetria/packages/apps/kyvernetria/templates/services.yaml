@@ -1,0 +1,27 @@
+# The Kubernetes API: only control plane nodes whose kube-apiserver is ready.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "kyvernetria.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.external | ternary "LoadBalancer" "ClusterIP" }}
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    kyvernetria.io/role: control-plane
+  ports: [{ name: https, port: 6443, targetPort: 6443 }]
+---
+# Gives every node a name in DNS, before it is ready, so the control plane
+# nodes can find each other.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-nodes
+  labels: {{- include "kyvernetria.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/name: kyvernetria
+  ports: [{ name: https, port: 6443, targetPort: 6443 }]

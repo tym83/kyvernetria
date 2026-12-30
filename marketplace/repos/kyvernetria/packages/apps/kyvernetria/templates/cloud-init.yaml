@@ -1,0 +1,36 @@
+# Starts the bootstrap at the first boot. A Secret only because KubeVirt takes
+# user data of this length from nothing else.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-cloud-init
+  labels: {{- include "kyvernetria.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  userdata: |
+    #cloud-config
+    {{- with .Values.sshKeys }}
+    ssh_authorized_keys: {{ toJson . }}
+    {{- end }}
+    write_files:
+      - path: /etc/systemd/system/kyvernetria-bootstrap.service
+        content: |
+          [Unit]
+          Description=Join this machine to its Kyvernetria cluster
+          Wants=network-online.target
+          After=network-online.target
+          StartLimitIntervalSec=0
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStartPre=mkdir -p /run/kyvscripts
+          ExecStartPre=sh -c 'mountpoint -q /run/kyvscripts || mount -o ro -L kyvscripts /run/kyvscripts'
+          ExecStart=bash /run/kyvscripts/bootstrap.sh
+          Restart=on-failure
+          RestartSec=15
+          StandardOutput=journal+console
+          StandardError=journal+console
+          [Install]
+          WantedBy=multi-user.target
+    runcmd:
+      - [systemctl, enable, --now, --no-block, kyvernetria-bootstrap.service]

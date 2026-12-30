@@ -1,0 +1,4 @@
+# The smallest mosaic that works: three control plane nodes and a worker, with
+# only part of their memory requested from a busy host.
+controlPlane: { replicas: 3, cores: 2, cpuLimit: 700m, memory: 2Gi, memoryRequest: 512Mi }
+workers: { replicas: 1, cores: 2, cpuLimit: 600m, memory: 1536Mi, memoryRequest: 512Mi }

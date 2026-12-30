@@ -1,0 +1,9 @@
+apiVersion: v2
+name: kyvernetria-lab
+description: Six exercises that run Kyvernetria's own code in the browser
+icon: /logos/kyvernetria-lab.svg
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+annotations:
+  kyvernetria.io/start: /lab/
