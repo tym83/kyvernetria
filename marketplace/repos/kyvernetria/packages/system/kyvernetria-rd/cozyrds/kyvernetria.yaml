@@ -23,7 +23,7 @@ spec:
   dashboard:
     singular: Kyvernetria
     plural: Kyvernetria
-    category: Kyvernetria
+    category: Kubernetes Distributions
     description: A Kubernetes cluster with a mosaic control plane, on virtual machines of the tenant
     icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjMjQxYTMzIi8+CiAgPGcgc3Ryb2tlPSIjMjQxYTMzIiBzdHJva2Utd2lkdGg9IjIiPgogICAgPHBhdGggZD0iTTMyIDggNTIuOCAyMCA1Mi44IDQ0IDMyIDU2IDExLjIgNDQgMTEuMiAyMHoiIGZpbGw9IiNmMmI4NGIiLz4KICAgIDxwYXRoIGQ9Ik0zMiA4IDUyLjggMjAgMzIgMzJ6IiBmaWxsPSIjN2M1Y2Q2Ii8+CiAgICA8cGF0aCBkPSJNNTIuOCA0NCAzMiA1NiAzMiAzMnoiIGZpbGw9IiM3YzVjZDYiLz4KICAgIDxwYXRoIGQ9Ik0xMS4yIDIwIDMyIDMyIDExLjIgNDR6IiBmaWxsPSIjN2M1Y2Q2Ii8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjYiIGZpbGw9IiNmZmYiLz4KPC9zdmc+Cg==
     tags:

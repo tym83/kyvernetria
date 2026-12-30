@@ -20,7 +20,7 @@ spec:
   dashboard:
     singular: Kyvernetria Handbook
     plural: Kyvernetria Handbooks
-    category: Kyvernetria
+    category: Kubernetes Distributions
     description: The documentation of Kyvernetria, its operations guide and the research behind each behaviour
     icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjMjQxYTMzIi8+CiAgPHBhdGggZD0iTTMyIDE4QzI2IDEzIDE3IDEyIDkgMTN2MzZjOC0xIDE3IDAgMjMgNXoiIGZpbGw9IiNmMmI4NGIiLz4KICA8cGF0aCBkPSJNMzIgMThjNi01IDE1LTYgMjMtNXYzNmMtOC0xLTE3IDAtMjMgNXoiIGZpbGw9IiM3YzVjZDYiLz4KPC9zdmc+Cg==
     tags:

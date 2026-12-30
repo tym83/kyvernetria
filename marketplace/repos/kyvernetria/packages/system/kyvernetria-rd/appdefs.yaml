@@ -21,7 +21,7 @@ apps:
     dashboard:
       singular: Kyvernetria
       plural: Kyvernetria
-      category: Kyvernetria
+      category: Kubernetes Distributions
       description: A Kubernetes cluster with a mosaic control plane, on virtual machines of the tenant
       icon: logos/kyvernetria.svg
       tags: [kubernetes, cluster, research]
@@ -49,7 +49,7 @@ apps:
     dashboard:
       singular: Kyvernetria Handbook
       plural: Kyvernetria Handbooks
-      category: Kyvernetria
+      category: Kubernetes Distributions
       description: The documentation of Kyvernetria, its operations guide and the research behind each behaviour
       icon: logos/kyvernetria-handbook.svg
       tags: [kubernetes, documentation, research]
@@ -64,7 +64,7 @@ apps:
     dashboard:
       singular: Kyvernetria Lab
       plural: Kyvernetria Labs
-      category: Kyvernetria
+      category: Kubernetes Distributions
       description: Six exercises that run Kyvernetria's own code in the browser
       icon: logos/kyvernetria-lab.svg
       tags: [kubernetes, education, research]
@@ -80,7 +80,7 @@ apps:
     dashboard:
       singular: Kyvernetria Workbench
       plural: Kyvernetria Workbenches
-      category: Kyvernetria
+      category: Kubernetes Distributions
       description: A Kyvernetria cluster with its handbook and labs, ordered as one application
       icon: logos/kyvernetria-workbench.svg
       tags: [kubernetes, cluster, education, research]
