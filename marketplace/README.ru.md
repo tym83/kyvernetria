@@ -9,4 +9,4 @@
 | [kyvernetria-lab](repos/kyvernetria/packages/apps/kyvernetria-lab/README.md) | `KyvernetriaLab` | Шесть упражнений в браузере |
 | [kyvernetria-workbench](repos/kyvernetria/packages/apps/kyvernetria-workbench/README.md) | `KyvernetriaWorkbench` | Все три приложения одним заказом |
 
-Как заказать кластер и работать с ним, рассказано в [руководстве](handbook/README.ru.md). Как подключить каталог, почему кластер работает на виртуальных машинах и как выпускать новые версии каталога, описано в [английской версии этой страницы](README.md).
+Как заказать кластер и работать с ним, рассказано в [руководстве](handbook/README.ru.md). Как подключить каталог и установить всё это без Cozystack, описано в [инструкции по установке](../INSTALL.ru.md). Почему кластер работает на виртуальных машинах и как выпускать новые версии каталога, описано в [английской версии этой страницы](README.md).

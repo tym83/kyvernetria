@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - README.md
+      - INSTALL.md
       - docs/**
       - marketplace/**
       - x-inactivation/**

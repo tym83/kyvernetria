@@ -3,8 +3,8 @@ name: publish
 # Publishes the Cozystack catalog of marketplace/: the image with the handbook
 # and the labs, and the repository as an OCI artifact, both signed.
 #
-#   git tag catalog-v0.1.1 && git push origin catalog-v0.1.1
-#   gh workflow run publish.yml --ref main -f version=v0.1.1
+#   git tag catalog-v0.1.2 && git push origin catalog-v0.1.2
+#   gh workflow run publish.yml --ref main -f version=v0.1.2
 #
 # The catalog has its own versions. A tag v* belongs to the distribution and
 # starts release.yaml, so the catalog's tags begin with "catalog-".
@@ -86,6 +86,8 @@ jobs:
           docker run --rm --entrypoint sh "${SITE_IMAGE}@${DIGEST}" -c \
             'cd /usr/share/nginx/html && ls -l handbook/index.html lab/index.html lab/cluster.wasm.gz lab/mosaic.wasm.gz'
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v2.6.1 # cosign 2 cannot see the signatures of cosign 3
       - name: Sign
         env:
           DIGEST: ${{ steps.image.outputs.digest }}
@@ -126,6 +128,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v2.6.1 # cosign 2 cannot see the signatures of cosign 3
       - name: Publish and sign
         run: |
           "${RUNNER_TEMP}/bin/cozypkg" push "oci://${CATALOG}:${VERSION}" --path "${RUNNER_TEMP}/catalog/kyvernetria" \
@@ -133,3 +137,14 @@ jobs:
           # cosign resolves the tag and signs the digest behind it.
           cosign sign --yes "${CATALOG}:${VERSION}"
           cosign verify --certificate-identity "${IDENTITY}" --certificate-oidc-issuer "${ISSUER}" "${CATALOG}:${VERSION}"
+
+  charts:
+    # The same charts for a Kubernetes without Cozystack.
+    needs: catalog
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/charts.yml
+    with:
+      version: ${{ inputs.version }}
