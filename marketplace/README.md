@@ -16,7 +16,7 @@ This directory is a package repository for the [Cozystack](https://cozystack.io)
 As an administrator of Cozystack:
 
 ```bash
-cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.2
+cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.3
 ```
 
 Then create a `Package`, which offers the applications to the tenants. [INSTALL.md](../INSTALL.md#connect-the-catalog-administrator) has its manifest, the programs that `tap` needs, how to update and remove the catalog, and the reason not to use `cozypkg add`.
@@ -24,7 +24,7 @@ Then create a `Package`, which offers the applications to the tenants. [INSTALL.
 The artifact and the image are signed by the workflow `publish.yml`, without a key that somebody would have to keep:
 
 ```bash
-cosign verify ghcr.io/tym83/kyvernetria/catalog:v0.1.2 \
+cosign verify ghcr.io/tym83/kyvernetria/catalog:v0.1.3 \
   --certificate-identity https://github.com/tym83/kyvernetria/.github/workflows/publish.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
