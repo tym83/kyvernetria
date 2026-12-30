@@ -3,8 +3,8 @@ name: publish
 # Publishes the Cozystack catalog of marketplace/: the image with the handbook
 # and the labs, and the repository as an OCI artifact, both signed.
 #
-#   git tag catalog-v0.1.0 && git push origin catalog-v0.1.0
-#   gh workflow run publish.yml --ref main -f version=v0.1.0
+#   git tag catalog-v0.1.1 && git push origin catalog-v0.1.1
+#   gh workflow run publish.yml --ref main -f version=v0.1.1
 #
 # The catalog has its own versions. A tag v* belongs to the distribution and
 # starts release.yaml, so the catalog's tags begin with "catalog-".

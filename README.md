@@ -292,7 +292,7 @@ the differences from the kubeadm path are in
 administrator connects it once:
 
 ```bash
-cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.0
+cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.1
 ```
 
 Tenants then order Kyvernetria like any other application: a cluster on
