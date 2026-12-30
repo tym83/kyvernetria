@@ -19,6 +19,9 @@ Kyvernetria is a build of Kubernetes, not an add-on. The changes live inside
 kube-apiserver, kube-scheduler, kube-controller-manager and the CLI. Apart
 from the changes listed below, upstream behaviour is unchanged.
 
+To install it, see [INSTALL.md](INSTALL.md): in kind on your computer, on virtual
+machines in any Kubernetes with KubeVirt, in Cozystack, or on machines of your own.
+
 ## What is different
 
 | Behaviour | Upstream Kubernetes | Kyvernetria | Research basis |
@@ -294,6 +297,9 @@ administrator connects it once:
 ```bash
 cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.1
 ```
+
+and creates a `Package`, as [INSTALL.md](INSTALL.md#connect-the-catalog-administrator)
+shows.
 
 Tenants then order Kyvernetria like any other application: a cluster on
 virtual machines, this documentation, six labs that run in the browser, or all

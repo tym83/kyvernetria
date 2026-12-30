@@ -19,6 +19,8 @@ As an administrator of Cozystack:
 cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.1
 ```
 
+Then create a `Package`, which offers the applications to the tenants. [INSTALL.md](../INSTALL.md#connect-the-catalog-administrator) has its manifest, the programs that `tap` needs, how to update and remove the catalog, and the reason not to use `cozypkg add`.
+
 The artifact and the image are signed by the workflow `publish.yml`, without a key that somebody would have to keep:
 
 ```bash
