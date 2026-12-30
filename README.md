@@ -285,6 +285,45 @@ This path needs a kuberoot with service alternatives
 the differences from the kubeadm path are in
 [docs/OPERATIONS.md](docs/OPERATIONS.md#on-kuberoot).
 
+### In Cozystack
+
+[marketplace/](marketplace/README.md) is a catalog for
+[Cozystack](https://cozystack.io), a platform for building clouds. An
+administrator connects it once:
+
+```bash
+cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.0
+```
+
+Tenants then order Kyvernetria like any other application: a cluster on
+virtual machines, this documentation, six labs that run in the browser, or all
+of it as one workbench. The same charts install with helm, from a clone of
+this repository:
+
+```bash
+helm install kyvernetria-example marketplace/repos/kyvernetria/packages/apps/kyvernetria \
+  --namespace tenant-example
+kubectl -n tenant-example get secret kyvernetria-example-admin-kubeconfig \
+  -o jsonpath='{.data.admin\.svc}' | base64 -d > kyvernetria.kubeconfig
+kyvctl --kubeconfig kyvernetria.kubeconfig mosaic       # from a pod or VM in Cozystack
+```
+
+```console
+NODE                         ALLELE VERSION                    NOTE
+kyvernetria-example-cp-0     Xm     v1.38.0-kyvernetria.0      emulating 1.37
+kyvernetria-example-cp-1     Xp     v1.37.4-kyvernetria.0
+kyvernetria-example-cp-2     Xm     v1.38.0-kyvernetria.0      emulating 1.37; 2 restarts (an escape switches allele after repeated crashes)
+
+Mosaic: 2 Xm, 1 Xp. A bug in either build leaves the other half serving.
+```
+
+The administrator's kubeconfig is in a Secret of the tenant. By default a node
+keeps its disk only as long as its virtual machine runs; set `storageClass` for
+a cluster whose data matters. See
+[the application's page](marketplace/repos/kyvernetria/packages/apps/kyvernetria/README.md).
+
+The labs are also at <https://tym83.github.io/kyvernetria/>.
+
 ## What it looks like
 
 From a kind cluster built from this release (December 2026). Each control-plane
@@ -389,6 +428,7 @@ follow new releases:
 - `x-inactivation/` is the mosaic wrapper (kubeadm path).
 - `distro/kuberoot/kyvernetria/` is the kuberoot distribution and
   `hack/kuberoot.sh` builds it.
+- `marketplace/` is the Cozystack catalog, with the handbook and the labs.
 
 Supported upstream releases: v1.38.0 (Xm) and v1.37.4 (Xp). A release is
 supported as long as its older minor: until 2027-11-27 for this one (1.37's
