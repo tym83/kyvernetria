@@ -69,11 +69,11 @@ cd - && export PATH="$HOME/.local/bin:$PATH"
 Это делают один раз для всей платформы, с kubeconfig её администратора:
 
 ```bash
-cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.2
+cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.3
 ```
 
 ```text
-Tapped oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.2
+Tapped oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.3
   OCIRepository/tap-kyvernetria-catalog
   PackageSource/kyvernetria.apps
 Tapping installs nothing. Install an app with:
@@ -123,12 +123,12 @@ Enter здесь означает согласие. На платформе бе
 Команда `tap` не проверяет подписи. Каталог подписан тем процессом GitHub Actions, который его собрал, и до подключения подпись можно проверить программой [cosign](https://docs.sigstore.dev/cosign/system_config/installation/):
 
 ```bash
-cosign verify ghcr.io/tym83/kyvernetria/catalog:v0.1.2 \
+cosign verify ghcr.io/tym83/kyvernetria/catalog:v0.1.3 \
   --certificate-identity https://github.com/tym83/kyvernetria/.github/workflows/publish.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-Версия каталога, v0.1.2, не совпадает с версией дистрибутива: этот каталог устанавливает Kyvernetria v0.3.0.
+Версия каталога, v0.1.3, не совпадает с версией дистрибутива: этот каталог устанавливает Kyvernetria v0.3.0.
 
 ### Тенанту: заказать приложения
 
@@ -218,7 +218,7 @@ kubectl -n cozy-system get ocirepository tap-kyvernetria-catalog \
 ```
 
 ```text
-v0.1.2
+v0.1.3
 sha256:…
 ```
 
@@ -252,9 +252,9 @@ cozypkg untap kyvernetria.apps
 ### Установить документацию и упражнения
 
 ```bash
-helm install handbook oci://ghcr.io/tym83/charts/kyvernetria-handbook --version 0.1.2 \
+helm install handbook oci://ghcr.io/tym83/charts/kyvernetria-handbook --version 0.1.3 \
   --namespace kyvernetria-docs --create-namespace --wait
-helm install lab oci://ghcr.io/tym83/charts/kyvernetria-lab --version 0.1.2 \
+helm install lab oci://ghcr.io/tym83/charts/kyvernetria-lab --version 0.1.3 \
   --namespace kyvernetria-docs --wait
 kubectl -n kyvernetria-docs port-forward service/lab 8080:80
 ```
@@ -280,7 +280,7 @@ kubectl -n kubevirt wait kubevirt/kubevirt --for=condition=Available --timeout=1
 Так создаётся самый маленький кластер, с одной нодой control plane и одной рабочей. Ему нужно 3,5 ГиБ памяти и не больше 40 ГиБ на диске:
 
 ```bash
-helm install demo oci://ghcr.io/tym83/charts/kyvernetria --version 0.1.2 \
+helm install demo oci://ghcr.io/tym83/charts/kyvernetria --version 0.1.3 \
   --namespace kyvernetria --create-namespace \
   --set controlPlane.replicas=1,controlPlane.memory=2Gi,workers.memory=1536Mi
 kubectl -n kyvernetria get virtualmachineinstances
