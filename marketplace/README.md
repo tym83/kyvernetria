@@ -16,13 +16,13 @@ This directory is a package repository for the [Cozystack](https://cozystack.io)
 As an administrator of Cozystack:
 
 ```bash
-cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.0
+cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.1
 ```
 
 The artifact and the image are signed by the workflow `publish.yml`, without a key that somebody would have to keep:
 
 ```bash
-cosign verify ghcr.io/tym83/kyvernetria/catalog:v0.1.0 \
+cosign verify ghcr.io/tym83/kyvernetria/catalog:v0.1.1 \
   --certificate-identity https://github.com/tym83/kyvernetria/.github/workflows/publish.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

@@ -71,6 +71,7 @@ apps:
       keysOrder: [[apiVersion], [kind], [metadata], [metadata, name], [spec, replicas], [spec, host], [spec, ingressClassName], [spec, image]]
 
   - component: kyvernetria-workbench
+    makesReleases: true
     kind: KyvernetriaWorkbench
     plural: kyvernetriaworkbenches
     singular: kyvernetriaworkbench

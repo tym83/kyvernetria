@@ -17,6 +17,7 @@ spec:
       kind: ExternalArtifact
       name: kyvernetria-apps-default-kyvernetria-workbench
       namespace: cozy-system
+    waitStrategy: legacy
   dashboard:
     singular: Kyvernetria Workbench
     plural: Kyvernetria Workbenches
