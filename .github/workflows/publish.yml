@@ -133,3 +133,14 @@ jobs:
           # cosign resolves the tag and signs the digest behind it.
           cosign sign --yes "${CATALOG}:${VERSION}"
           cosign verify --certificate-identity "${IDENTITY}" --certificate-oidc-issuer "${ISSUER}" "${CATALOG}:${VERSION}"
+
+  charts:
+    # The same charts for a Kubernetes without Cozystack.
+    needs: catalog
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/charts.yml
+    with:
+      version: ${{ inputs.version }}
