@@ -1,0 +1,7 @@
+apiVersion: v2
+name: kyvernetria-workbench
+description: A Kyvernetria cluster with its handbook and labs, ordered as one application
+icon: /logos/kyvernetria-workbench.svg
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

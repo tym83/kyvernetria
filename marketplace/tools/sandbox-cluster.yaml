@@ -1,0 +1,5 @@
+# The smallest mosaic that works: three control plane nodes and a worker, with
+# only part of their memory requested from a busy host. The CPUs are whole:
+# machines limited to less than one core froze during the installation.
+controlPlane: { replicas: 3, cores: 2, cpuLimit: "2", memory: 2560Mi, memoryRequest: 1Gi }
+workers: { replicas: 1, cores: 2, cpuLimit: "2", memory: 2Gi, memoryRequest: 1Gi }

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let's talk first · Kyvernetria labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="no-brute-force.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>Let's talk first</h1>
+<p>Women on average are less physically aggressive than men, a moderate to large difference. Kyvernetria's NoBruteForce plugin follows them and refuses to kill a running pod on the spot unless somebody has recorded that it was discussed. Pods also get five minutes to finish by default, where Kubernetes gives thirty seconds.</p>
+<p><strong>Goal:</strong> empty the namespace <code>shop</code> for maintenance without cutting anybody off.</p>
+<ol>
+<li><code>checkout</code> is in the middle of a payment, which takes two and a half minutes to settle. It must finish. <code>web</code> only needs a moment.</li>
+<li><code>importer-0</code> hangs and no longer reacts to a request to stop. Its owners agree that it may be killed at once. Try to do so, and read the answer.</li>
+<li>Move the clock forward until the namespace is empty.</li>
+</ol>
+<p>The pods and the clock are simulated in this tab. The refusal and the grace period come from the code compiled into Kyvernetria's kube-apiserver.</p>
+<h2>Pods</h2>
+<div id="cluster" aria-live="polite"></div>
+<h2>Terminal</h2>
+<div id="out" class="console" tabindex="0" role="log" aria-label="Output"></div>
+<form id="terminal" class="row"><label for="command">$</label><input type="text" id="command" placeholder="kubectl get pods" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="go"><button data-wait disabled>Run</button></form>
+<div class="row">
+<button type="button" data-wait disabled data-seconds="10">Wait 10 seconds</button>
+<button type="button" data-wait disabled data-seconds="60">Wait a minute</button>
+<button type="button" id="reset" data-wait disabled>Start over</button>
+</div>
+<h2>Check</h2>
+<button type="button" id="check" class="main" data-wait disabled>Check my work</button>
+<p id="verdict" role="status">Loading the lab…</p>
+<p><a href="apgar.html">Next: The first five minutes</a></p>
+</main>
+</body>
+</html>

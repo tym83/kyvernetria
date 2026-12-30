@@ -1,0 +1,86 @@
+# What this repository shows in the Cozystack catalog. The schema and the icon
+# of an application are not repeated here: tools/gen-appdefs.py takes them from
+# its chart.
+packageSource: kyvernetria.apps
+variant: default
+artifactNamespace: cozy-system
+
+apps:
+  - component: kyvernetria
+    kind: Kyvernetria
+    plural: kyvernetrias
+    singular: kyvernetria
+    # Nodes take minutes to install themselves, so the release does not wait
+    # for them, as with Cozystack's own Kubernetes application.
+    annotations:
+      release.cozystack.io/helm-install-timeout: 20m
+      release.cozystack.io/helm-install-disable-wait: "true"
+    # What the dashboard shows of an installed application.
+    secrets: ["{prefix}{{ .name }}-admin-kubeconfig"]
+    services: ["{prefix}{{ .name }}"]
+    dashboard:
+      singular: Kyvernetria
+      plural: Kyvernetria
+      category: Kyvernetria
+      description: A Kubernetes cluster with a mosaic control plane, on virtual machines of the tenant
+      icon: logos/kyvernetria.svg
+      tags: [kubernetes, cluster, research]
+      keysOrder:
+        - [apiVersion]
+        - [kind]
+        - [metadata]
+        - [metadata, name]
+        - [spec, version]
+        - [spec, controlPlane]
+        - [spec, workers]
+        - [spec, storageClass]
+        - [spec, diskSize]
+        - [spec, external]
+        - [spec, host]
+        - [spec, sshKeys]
+        - [spec, nodeImage]
+
+  - component: kyvernetria-handbook
+    kind: KyvernetriaHandbook
+    plural: kyvernetriahandbooks
+    singular: kyvernetriahandbook
+    services: ["{prefix}{{ .name }}"]
+    ingresses: ["{prefix}{{ .name }}"]
+    dashboard:
+      singular: Kyvernetria Handbook
+      plural: Kyvernetria Handbooks
+      category: Kyvernetria
+      description: The documentation of Kyvernetria, its operations guide and the research behind each behaviour
+      icon: logos/kyvernetria-handbook.svg
+      tags: [kubernetes, documentation, research]
+      keysOrder: [[apiVersion], [kind], [metadata], [metadata, name], [spec, replicas], [spec, host], [spec, ingressClassName], [spec, image]]
+
+  - component: kyvernetria-lab
+    kind: KyvernetriaLab
+    plural: kyvernetrialabs
+    singular: kyvernetrialab
+    services: ["{prefix}{{ .name }}"]
+    ingresses: ["{prefix}{{ .name }}"]
+    dashboard:
+      singular: Kyvernetria Lab
+      plural: Kyvernetria Labs
+      category: Kyvernetria
+      description: Six exercises that run Kyvernetria's own code in the browser
+      icon: logos/kyvernetria-lab.svg
+      tags: [kubernetes, education, research]
+      keysOrder: [[apiVersion], [kind], [metadata], [metadata, name], [spec, replicas], [spec, host], [spec, ingressClassName], [spec, image]]
+
+  - component: kyvernetria-workbench
+    kind: KyvernetriaWorkbench
+    plural: kyvernetriaworkbenches
+    singular: kyvernetriaworkbench
+    secrets: ["{prefix}{{ .name }}-cluster-admin-kubeconfig"]
+    services: ["{prefix}{{ .name }}-cluster", "{prefix}{{ .name }}-handbook", "{prefix}{{ .name }}-lab"]
+    dashboard:
+      singular: Kyvernetria Workbench
+      plural: Kyvernetria Workbenches
+      category: Kyvernetria
+      description: A Kyvernetria cluster with its handbook and labs, ordered as one application
+      icon: logos/kyvernetria-workbench.svg
+      tags: [kubernetes, cluster, education, research]
+      keysOrder: [[apiVersion], [kind], [metadata], [metadata, name], [spec, cluster], [spec, workers], [spec, storageClass], [spec, handbook], [spec, handbookHost], [spec, lab], [spec, labHost], [spec, ingressClassName], [spec, artifactPrefix], [spec, artifactNamespace]]

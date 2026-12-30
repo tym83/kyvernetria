@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voices · Kyvernetria labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="voices.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>Voices</h1>
+<p><code>kyvctl voices</code> tells true stories of women from different countries, centuries and worldviews. Each rests on a primary source or on two independent ones, and what is disputed is marked so. A test in the repository enforces this.</p>
+<p><strong>Goal:</strong> travel through the collection, then repair a file so that it may stay in it.</p>
+<ol>
+<li>Read voices from at least five regions of the world, among them one that is marked as disputed.</li>
+<li>In the file below somebody shortened the quotation and dropped the note that marks the source as a primary one. Open the same voice above, from Latin America, and restore the file from it.</li>
+</ol>
+<p>The stories come from the collection compiled into kyvctl, and the file is judged by the package that guards it.</p>
+<div class="row"><label for="region">Region</label><select id="region" data-wait disabled></select></div>
+<ul id="names" class="names"></ul>
+<article id="voice" tabindex="-1"></article>
+<p id="visited" aria-live="polite"></p>
+<h2>ana-juana.yaml</h2>
+<label for="file">File</label>
+<textarea id="file" spellcheck="false" autocapitalize="off" autocomplete="off" style="min-height:26rem"></textarea>
+<div class="row"><button type="button" id="validate" data-wait disabled>Validate</button><button type="button" id="reset" data-wait disabled>Start over</button></div>
+<pre id="problems" aria-live="polite"></pre>
+<h2>Check</h2>
+<button type="button" id="check" class="main" data-wait disabled>Check my work</button>
+<p id="verdict" role="status">Loading the lab…</p>
+<p><a href="./">All labs</a></p>
+</main>
+</body>
+</html>

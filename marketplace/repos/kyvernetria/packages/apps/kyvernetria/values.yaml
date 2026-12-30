@@ -1,0 +1,74 @@
+##
+## @section Release
+##
+
+## @param {string} version=v0.3.0 - Kyvernetria release the nodes install. The archive comes from the GitHub release, and its SHA-256 checksum is recorded in this chart.
+version: v0.3.0
+
+##
+## @section Control plane
+##
+
+## @typedef {struct} ControlPlane - Nodes that run etcd and the control plane.
+## @field {int} replicas - Number of nodes: 1, 3 or 5. Each picks one of the two kube-apiserver builds at its first boot, so a mosaic needs at least 3.
+## @field {int} cores - vCPUs of each node, at least 2.
+## @field {string} cpuLimit - CPU limit of each virtual machine; empty means as much as it has vCPUs.
+## @field {string} memory - Memory of each node, at least 2Gi.
+## @field {string} memoryRequest - Memory the host sets aside for the virtual machine; empty means all of it. Less lets more nodes fit on a busy host, which may then run out of memory and stop some of them.
+
+## @param {ControlPlane} controlPlane - Control plane nodes. Without a storageClass a node keeps its disk only while its virtual machine instance lives: a restart of the virtual machine erases it, etcd included. One lost node at a time is rebuilt from the others. If more than half of them restart together, or the only one does, everything stored in the cluster is lost.
+controlPlane:
+  replicas: 3
+  cores: 2
+  cpuLimit: ""
+  memory: 4Gi
+  memoryRequest: ""
+
+##
+## @section Workers
+##
+
+## @typedef {struct} Workers - Nodes that run your workloads.
+## @field {int} replicas - Number of nodes.
+## @field {int} cores - vCPUs of each node.
+## @field {string} cpuLimit - CPU limit of each virtual machine; empty means as much as it has vCPUs.
+## @field {string} memory - Memory of each node, at least 1536Mi.
+## @field {string} memoryRequest - Memory the host sets aside for the virtual machine; empty means all of it. Less lets more nodes fit on a busy host, which may then run out of memory and stop some of them.
+
+## @param {Workers} workers - Worker nodes. The control plane nodes keep their taint, so ordinary pods need at least one worker.
+workers:
+  replicas: 1
+  cores: 2
+  cpuLimit: ""
+  memory: 4Gi
+  memoryRequest: ""
+
+##
+## @section Disks
+##
+
+## @param {string} [storageClass] - StorageClass of the nodes' persistent disks. Empty means disks that last as long as the virtual machine instance: a restart from the dashboard, an eviction or a failed host erases the node, while a reboot from inside keeps it. Set it before the first installation for a cluster whose data matters.
+storageClass: ""
+
+## @param {string} diskSize=20Gi - Disk size of each node, at least 15Gi.
+diskSize: 20Gi
+
+##
+## @section Access
+##
+
+## @param {bool} external=false - Publish the Kubernetes API outside Cozystack through a LoadBalancer Service.
+external: false
+
+## @param {string} [host] - Name or IP address by which the API is reached from outside. It is added to the certificate when the cluster is created, and admin.conf points to it.
+host: ""
+
+## @param {[]string} sshKeys - Public SSH keys for the user ubuntu on every node.
+sshKeys: []
+
+##
+## @section Node image
+##
+
+## @param {string} nodeImage - Ubuntu 24.04 containerDisk the nodes boot from.
+nodeImage: quay.io/containerdisks/ubuntu:24.04@sha256:4c3c2730d1039033e9d1a53614e4a7b1af765ba0392c6862020e95fb20900de1

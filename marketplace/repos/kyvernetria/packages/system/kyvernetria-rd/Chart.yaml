@@ -1,0 +1,5 @@
+apiVersion: v2
+name: kyvernetria-rd
+description: Catalog entries for the applications of the Kyvernetria repository
+type: application
+version: 0.1.0

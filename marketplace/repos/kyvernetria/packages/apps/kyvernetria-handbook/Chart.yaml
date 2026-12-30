@@ -1,0 +1,9 @@
+apiVersion: v2
+name: kyvernetria-handbook
+description: The documentation of Kyvernetria, served next to the application
+icon: /logos/kyvernetria-handbook.svg
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+annotations:
+  kyvernetria.io/start: /handbook/

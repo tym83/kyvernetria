@@ -1,0 +1,19 @@
+{{- $v := .Values }}
+{{- if not (or $v.cluster $v.handbook $v.lab) }}
+{{- fail "a workbench needs at least one part: cluster, handbook or lab" }}
+{{- end }}
+{{- if gt (len .Release.Name) 40 }}
+{{- fail (printf "the name %s is too long: node names are made from it, and 40 characters is the most that fits" .Release.Name) }}
+{{- end }}
+{{- if $v.cluster }}
+{{ include "workbench.release" (dict "root" $ "part" "cluster" "component" "kyvernetria" "values"
+     (dict "storageClass" $v.storageClass "workers" (dict "replicas" $v.workers))) }}
+{{- end }}
+{{- if $v.handbook }}
+{{ include "workbench.release" (dict "root" $ "part" "handbook" "component" "kyvernetria-handbook" "values"
+     (dict "host" $v.handbookHost "ingressClassName" $v.ingressClassName)) }}
+{{- end }}
+{{- if $v.lab }}
+{{ include "workbench.release" (dict "root" $ "part" "lab" "component" "kyvernetria-lab" "values"
+     (dict "host" $v.labHost "ingressClassName" $v.ingressClassName)) }}
+{{- end }}

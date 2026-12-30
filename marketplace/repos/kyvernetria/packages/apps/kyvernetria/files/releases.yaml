@@ -1,0 +1,4 @@
+# SHA-256 checksums of the node archives, from SHA256SUMS of each GitHub release.
+v0.3.0:
+  amd64: 86ecea85bb0bb16b0b031b612e8112aa41c62a11f7f1a80a8c252cf5dbf60820
+  arm64: bf1ec503f23df7820d021a0d57782019007a485bbb41ff05c1456f3053f3fd24

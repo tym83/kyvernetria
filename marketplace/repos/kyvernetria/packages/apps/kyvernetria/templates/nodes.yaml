@@ -1,0 +1,21 @@
+{{- range $i := until (int .Values.controlPlane.replicas) }}
+---
+{{ include "kyvernetria.node" (dict "root" $ "role" "control-plane" "name" (printf "%s-cp-%d" $.Release.Name $i) "size" $.Values.controlPlane) }}
+{{- end }}
+{{- range $i := until (int .Values.workers.replicas) }}
+---
+{{ include "kyvernetria.node" (dict "root" $ "role" "worker" "name" (printf "%s-worker-%d" $.Release.Name $i) "size" $.Values.workers) }}
+{{- end }}
+---
+# A host being drained takes the control plane nodes away one at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}-control-plane
+  labels: {{- include "kyvernetria.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      kyvernetria.io/role: control-plane

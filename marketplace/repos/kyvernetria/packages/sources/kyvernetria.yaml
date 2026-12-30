@@ -1,0 +1,38 @@
+# The Kyvernetria catalog repository: the cluster itself, its handbook, its
+# labs, and a workbench that orders the three together. One OCI artifact with
+# one tag, because the parts are built and tested together.
+#
+# There is one variant. An artifact is named <source>-<variant>-<component>,
+# and the ApplicationDefinitions refer to these names.
+apiVersion: cozystack.io/v1alpha1
+kind: PackageSource
+metadata:
+  name: kyvernetria.apps
+spec:
+  sourceRef:
+    kind: OCIRepository
+    name: kyvernetria-apps
+    namespace: cozy-system
+    path: /
+  variants:
+    - name: default
+      dependsOn:
+        # Brings the ApplicationDefinition CRD that kyvernetria-rd fills.
+        - cozystack.cozystack-engine
+      components:
+        # Without an install block a component is published as an artifact and
+        # not installed: tenants order the applications from the catalog.
+        - name: kyvernetria
+          path: apps/kyvernetria
+        - name: kyvernetria-handbook
+          path: apps/kyvernetria-handbook
+        - name: kyvernetria-lab
+          path: apps/kyvernetria-lab
+        - name: kyvernetria-workbench
+          path: apps/kyvernetria-workbench
+        # The catalog entries are installed once, for the whole platform.
+        - name: kyvernetria-rd
+          path: system/kyvernetria-rd
+          install:
+            namespace: cozy-system
+            releaseName: kyvernetria-rd
