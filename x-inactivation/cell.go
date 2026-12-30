@@ -26,7 +26,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 )
 
@@ -285,22 +284,6 @@ func (c *Cell) clearHistories() error {
 		}
 	}
 	return errors.Join(errs...)
-}
-
-// lock takes an exclusive flock on the state directory's lock file.
-func (c *Cell) lock() (func(), error) {
-	f, err := os.OpenFile(filepath.Join(c.Dir, ".lock"), os.O_RDWR|os.O_CREATE, 0o644)
-	if err != nil {
-		return nil, err
-	}
-	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
-		_ = f.Close()
-		return nil, err
-	}
-	return func() {
-		_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
-		_ = f.Close()
-	}, nil
 }
 
 func formatTimes(ts []int64) []byte {
