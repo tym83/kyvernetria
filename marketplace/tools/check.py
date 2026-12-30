@@ -126,6 +126,15 @@ def workbench(root):
     need(refused(root, "kyvernetria-workbench", "--set", "cluster=false,handbook=false,lab=false"), "an empty workbench was accepted")
 
 
+def waiting(root):
+    """An application that makes HelmReleases does not wait for them."""
+    for path in (root / APPS).iterdir():
+        if any(o["kind"] == "HelmRelease" for o in render(root, path.name)):
+            entry = load(root / RD / "cozyrds" / f"{path.name}.yaml")
+            need(entry["spec"]["release"].get("waitStrategy") == "legacy",
+                 f"{path.name} waits for the releases it makes, and a few orders at once stop helm-controller")
+
+
 def defaults(schema: dict):
     """The default values a schema describes."""
     if schema.get("type") == "object" and "properties" in schema and "default" not in schema:
@@ -216,6 +225,9 @@ CHECKS = {
         replace(f"{APPS}/kyvernetria-workbench/values.yaml", "artifactPrefix: kyvernetria-apps-default", "artifactPrefix: kyvernetria-default"),
         replace(f"{APPS}/kyvernetria-workbench/templates/releases.yaml", '"component" "kyvernetria-lab"', '"component" "lab"'),
         replace(f"{APPS}/kyvernetria-workbench/templates/releases.yaml", '"storageClass" $v', '"storageclass" $v'),
+    ],
+    waiting: [
+        replace(f"{RD}/cozyrds/kyvernetria-workbench.yaml", "    waitStrategy: legacy\n", ""),
     ],
     schemas: [
         replace(f"{APPS}/kyvernetria-lab/values.schema.json", '"type": "object",', '"type": "object", "additionalProperties": false,'),
