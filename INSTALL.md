@@ -32,7 +32,8 @@ them.
 - Cozystack 1.7.1 or later. Earlier versions cannot connect a catalog this way.
   The commands on this page ran on 1.8.1.
 - To connect the catalog, a kubeconfig of the platform's administrator. To order
-  from it, access to a tenant is enough.
+  from it, the kubeconfig of a tenant, or the role `super-admin` in it. The role
+  `admin` covers only the applications that come with Cozystack.
 - For a cluster, virtualization: Cozystack has to be installed with KubeVirt, as
   it is by default. The handbook and the lab do not need it.
 - Room for the applications: a cluster of the default size has four virtual machines
@@ -116,17 +117,19 @@ EOF
 kubectl wait package/kyvernetria.apps --for=condition=Ready --timeout=5m
 ```
 
-The four applications are registered shortly after that:
+The API server of Cozystack then restarts to learn the new kinds, which takes up
+to three minutes. Wait until it lists them and the restart is over:
 
 ```bash
-kubectl get applicationdefinitions | grep kyvernetria
+until kubectl api-resources --api-group=apps.cozystack.io 2>/dev/null | grep kyvernetria; do sleep 5; done
+kubectl -n cozy-system rollout status deployment/cozystack-api
 ```
 
 ```text
-kyvernetria               12s
-kyvernetria-handbook      12s
-kyvernetria-lab           12s
-kyvernetria-workbench     12s
+kyvernetriahandbooks        apps.cozystack.io/v1alpha1   true   KyvernetriaHandbook
+kyvernetrialabs             apps.cozystack.io/v1alpha1   true   KyvernetriaLab
+kyvernetrias                apps.cozystack.io/v1alpha1   true   Kyvernetria
+kyvernetriaworkbenches      apps.cozystack.io/v1alpha1   true   KyvernetriaWorkbench
 ```
 
 **Do not press Enter through the questions of `cozypkg add`.** The output above
@@ -214,8 +217,7 @@ kubectl -n tenant-example get tenantsecret kyvernetria-demo-admin-kubeconfig \
   -o go-template='{{index .data "admin.svc" | base64decode}}' > kyvernetria.kubeconfig
 ```
 
-On Cozystack 1.7, write `secret` instead of `tenantsecret`. The address in this
-file is valid inside Cozystack only. Because of `external: true` the API also has
+The address in this file is valid inside Cozystack only. Because of `external: true` the API also has
 an address outside. Put it into the file, and wait for the nodes:
 
 ```bash
@@ -231,14 +233,26 @@ The last command shows which build each node has picked;
 
 ### Open the handbook and the lab
 
-Forward a port of the Service and open <http://localhost:8080>:
+Give a site a name of its own, which has to point to the ingress of your tenant.
+The administrator knows which names do:
+
+```bash
+kubectl -n tenant-example patch kyvernetrialabs demo --type merge -p '{"spec":{"host":"lab.example.org","ingressClassName":"tenant-root"}}'
+```
+
+`ingressClassName` is the name of the tenant whose ingress you use, often
+`tenant-root`. The site is then at <http://lab.example.org>. The handbook takes
+both values in the same way.
+
+Without a name, only an administrator of the platform can look at a site, because
+the roles of a tenant do not include port forwarding:
 
 ```bash
 kubectl -n tenant-example port-forward service/kyvernetria-lab-demo 8080:80
 ```
 
-The Service of the handbook is `kyvernetria-handbook-demo`. To publish a site,
-set `host: lab.example.org` in its `spec`. It then gets an Ingress over HTTP.
+The page is then at <http://localhost:8080>. The Service of the handbook is
+`kyvernetria-handbook-demo`.
 
 ### Update
 
@@ -339,11 +353,13 @@ helm install demo oci://ghcr.io/tym83/charts/kyvernetria --version 0.1.1 \
 kubectl -n kyvernetria get virtualmachineinstances
 ```
 
-For a mosaic, use `controlPlane.replicas=3`. The machines install themselves
-after they have started, which took between 6 and 16 minutes in our tests; most of
-that is the download of the release from GitHub. Wait for the control plane, and start a pod that forwards connections to it. `kubectl
-port-forward` cannot do this alone, because it does not reach into a virtual
-machine:
+The two virtual machines appear in the list after a few seconds; repeat the last
+command if it is still empty. For a mosaic, use `controlPlane.replicas=3`. The
+machines install themselves after they have started, which took between 6 and 16
+minutes in our tests; most of that is the download of the release from GitHub.
+Wait for the control plane, and start a pod that forwards connections to it.
+`kubectl port-forward` cannot do this alone, because it does not reach into a
+virtual machine:
 
 ```bash
 kubectl -n kyvernetria wait virtualmachine/demo-cp-0 --for=condition=Ready --timeout=30m
@@ -449,8 +465,15 @@ are in [Operations](docs/OPERATIONS.md).
 **`cozypkg add` asks about Keycloak or another package you did not order.**
 Press Ctrl-C and create the `Package` from the manifest above. If you have
 answered the questions already, `kubectl get packages` shows what was created.
-Remove what your platform did not have before with `cozypkg del`, for example
-`cozypkg del cozystack.keycloak-operator cozystack.keycloak`.
+Delete what your platform did not have before, for example:
+
+```bash
+kubectl delete packages.cozystack.io cozystack.keycloak-operator cozystack.keycloak
+```
+
+Do not use `cozypkg del` for this. It also deletes every package that names
+Keycloak as a dependency, and one of them is `cozystack.cozystack-engine`, the
+core of the platform.
 
 **The catalog is connected, but the applications do not appear.** Look at the
 download, the catalog and the package, in this order:
@@ -463,6 +486,10 @@ kubectl get package kyvernetria.apps
 
 The first one that is not `True` in the column `READY` says why in `STATUS`. If
 the package does not exist, only `tap` has run: create the `Package`.
+
+**`kubectl apply` answers `no matches for kind` or `the backend attempted to
+redirect this request`.** The API server of Cozystack is restarting, which it
+does whenever applications are added or removed. Try again after a few minutes.
 
 **The chart fails with `no matches for kind "VirtualMachine"`.** The cluster has
 no KubeVirt. [Install it](#install-kubevirt), or use
