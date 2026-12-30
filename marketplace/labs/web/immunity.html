@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immunity · Kyvernetria labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="immunity.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>Immunity</h1>
+<p>Women on average mount stronger immune responses than men, and pay for it with more autoimmune disease. Kyvernetria's Immunity plugin turns away pods that reach into the node or use an image that can change under them. A namespace marked as the cluster's own tissue is tolerated.</p>
+<p><strong>Goal:</strong> get both pods admitted, one by healing the pod and one by teaching the cluster tolerance.</p>
+<ol>
+<li>Apply <code>report.yaml</code> and read what the cluster holds against it. Fix the file until it is admitted. The shop is not part of the cluster's own body, so its namespace stays unmarked, and the report still needs a volume at <code>/data</code>; empty is fine.</li>
+<li>Apply <code>flannel.yaml</code>. This is the cluster's own network, and it does need the host. Do what the message says for such a case.</li>
+</ol>
+<p>The cluster is a list of namespaces and pods in this tab. What admits or refuses a pod is the plugin compiled into Kyvernetria's kube-apiserver.</p>
+<label for="report">report.yaml</label>
+<textarea id="report" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<label for="flannel">flannel.yaml</label>
+<textarea id="flannel" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<h2>Terminal</h2>
+<div id="out" class="console" tabindex="0" role="log" aria-label="Output"></div>
+<form id="terminal" class="row"><label for="command">$</label><input type="text" id="command" placeholder="kubectl apply -f report.yaml" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="go"><button data-wait disabled>Run</button></form>
+<div class="row"><button type="button" id="reset" data-wait disabled>Start over</button></div>
+<h2>Cluster</h2>
+<div id="cluster" aria-live="polite"></div>
+<h2>Check</h2>
+<button type="button" id="check" class="main" data-wait disabled>Check my work</button>
+<p id="verdict" role="status">Loading the lab…</p>
+<p><a href="no-brute-force.html">Next: Let's talk first</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape · Kyvernetria labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="escape.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>Escape</h1>
+<p>A node keeps its build of kube-apiserver for good, with one exception. When that build crashes again and again, the node switches to the other, as some genes escape X-inactivation. The escape has limits, so that a node with a different problem does not flap between two builds.</p>
+<p><strong>Goal:</strong> make this node escape, and later escape back to the build it started with.</p>
+<ol>
+<li>An administrator has just upgraded the node and left escapes blocked. Crash its kube-apiserver a few times and read why nothing happens.</li>
+<li>Finish the upgrade and crash it again until the node switches.</li>
+<li>Now the other build breaks too. Find out from the log what has to pass before the node may switch once more.</li>
+</ol>
+<p>The node, its clock and its crashes are simulated in this tab. The counting and the decision are those of x-inactivation, the program that starts kube-apiserver on a real node.</p>
+<h2>Node cp-0</h2>
+<div id="node" aria-live="polite"></div>
+<div class="row">
+<button type="button" data-wait disabled data-op="exit" data-code="1" data-seconds="10">Crash after 10 seconds</button>
+<button type="button" data-wait disabled data-op="exit" data-code="1" data-seconds="600">Crash after 10 minutes</button>
+<button type="button" data-wait disabled data-op="wait" data-seconds="900">Wait 15 minutes</button>
+<button type="button" data-wait disabled data-op="wait" data-seconds="43200">Wait 12 hours</button>
+<button type="button" data-wait disabled data-op="reboot">Reboot the node</button>
+<button type="button" data-wait disabled id="upgrade">Finish the upgrade</button>
+</div>
+<h2>Log</h2>
+<div id="log" class="console" tabindex="0" role="log" aria-label="Log of kube-apiserver"></div>
+<h2>Check</h2>
+<button type="button" id="check" class="main" data-wait disabled>Check my work</button>
+<p id="verdict" role="status">Loading the lab…</p>
+<p><a href="immunity.html">Next: Immunity</a></p>
+</main>
+</body>
+</html>

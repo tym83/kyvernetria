@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The mosaic · Kyvernetria labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="mosaic.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>The mosaic</h1>
+<p>Every control plane node of Kyvernetria carries two builds of kube-apiserver, Xm from the newer Kubernetes minor and Xp from the older one. At its first boot the node picks one at random, as a cell of an early embryo picks an X chromosome. Two builds in one cluster help only if both are in use, and sometimes chance gives every node the same one.</p>
+<p><strong>Goal:</strong> find the smallest number of control plane nodes with which fewer than one cluster in twenty comes out with a single build.</p>
+<ol>
+<li>Boot one cluster and see what its nodes picked. Restart it: a node keeps its first choice.</li>
+<li>Boot clusters by the thousand and watch how the share of single-build clusters changes with the number of nodes.</li>
+<li>Enter your answer. The check wants at least 2000 booted clusters both with that many nodes and with one fewer.</li>
+</ol>
+<p>The nodes are simulated in this tab. The choice is made and stored by x-inactivation, the program that starts kube-apiserver on a real node.</p>
+<h2>One cluster</h2>
+<div class="row">
+<label for="nodes">Control plane nodes</label>
+<input type="number" id="nodes" min="1" max="9" value="3" inputmode="numeric">
+<button type="button" id="boot" data-wait disabled>Boot a cluster</button>
+<button type="button" id="restart" disabled>Restart its nodes</button>
+</div>
+<div id="cluster" aria-live="polite"></div>
+<h2>Many clusters</h2>
+<div class="row"><button type="button" id="census" data-wait disabled>Boot 1000 clusters of this size</button></div>
+<div id="counts" aria-live="polite"></div>
+<h2>Answer</h2>
+<div class="row"><label for="answer">Smallest number of nodes</label><input type="number" id="answer" min="1" max="9" inputmode="numeric"></div>
+<h2>Check</h2>
+<button type="button" id="check" class="main" data-wait disabled>Check my work</button>
+<p id="verdict" role="status">Loading the lab…</p>
+<p><a href="escape.html">Next: Escape</a></p>
+</main>
+</body>
+</html>
