@@ -57,10 +57,19 @@ type document struct {
 	Source, Page, Title string
 }
 
+// Lang is the language of the page.
+func (d document) Lang() string {
+	if strings.HasSuffix(d.Source, ".ru.md") {
+		return "ru"
+	}
+	return "en"
+}
+
 // documents are the handbook, in reading order.
 var documents = []document{
 	{"README.md", "index.html", "Kyvernetria"},
 	{"marketplace/repos/kyvernetria/packages/apps/kyvernetria/README.md", "cozystack.html", "In Cozystack"},
+	{"marketplace/handbook/README.ru.md", "cozystack.ru.html", "В Cozystack (на русском)"},
 	{"docs/OPERATIONS.md", "operations.html", "Operations"},
 	{"docs/RESEARCH.md", "research.html", "Research"},
 	{"docs/voices/README.md", "voices.html", "Voices"},

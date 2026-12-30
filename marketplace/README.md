@@ -1,5 +1,7 @@
 # The Kyvernetria catalog for Cozystack
 
+[Русская версия](README.ru.md)
+
 This directory is a package repository for the [Cozystack](https://cozystack.io) marketplace. After an administrator connects it, tenants find four applications in their catalog:
 
 | Application | Kind | What it installs |
