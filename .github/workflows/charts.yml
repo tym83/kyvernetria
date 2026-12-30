@@ -3,7 +3,7 @@ name: charts
 # Publishes the charts of a released catalog, for people who install with helm
 # on a Kubernetes without Cozystack (INSTALL.md):
 #
-#   gh workflow run charts.yml --ref main -f version=v0.1.1
+#   gh workflow run charts.yml --ref main -f version=v0.1.2
 #
 # publish.yml calls it at the end of every release. It takes the charts out of
 # the published and signed catalog, not out of the tree, so it also works for a
@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version of a published catalog, such as v0.1.1
+        description: Version of a published catalog, such as v0.1.2
         required: true
         type: string
   workflow_call:
@@ -51,6 +51,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v2.6.1 # cosign 2 cannot see the signatures of cosign 3
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io

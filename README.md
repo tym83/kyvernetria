@@ -295,7 +295,7 @@ the differences from the kubeadm path are in
 administrator connects it once:
 
 ```bash
-cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.1
+cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.2
 ```
 
 and creates a `Package`, as [INSTALL.md](INSTALL.md#connect-the-catalog-administrator)

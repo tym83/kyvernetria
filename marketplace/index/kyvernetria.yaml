@@ -2,7 +2,7 @@
 # (cmd/cozypkg/cmd/index.go).
 name: kyvernetria
 ociRef: oci://ghcr.io/tym83/kyvernetria/catalog
-version: v0.1.1
+version: v0.1.2
 description: Kubernetes whose behaviour follows published averages of sex differences, with its handbook and browser labs
 homepage: https://github.com/tym83/kyvernetria
 maintainer: tym83

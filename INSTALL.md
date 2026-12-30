@@ -90,11 +90,11 @@ Each check has to print `OK`. Then `cozypkg --version` prints
 Do this once for the whole platform, with the kubeconfig of its administrator:
 
 ```bash
-cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.1
+cozypkg tap oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.2
 ```
 
 ```text
-Tapped oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.1
+Tapped oci://ghcr.io/tym83/kyvernetria/catalog:v0.1.2
   OCIRepository/tap-kyvernetria-catalog
   PackageSource/kyvernetria.apps
 Tapping installs nothing. Install an app with:
@@ -155,12 +155,12 @@ built it, and [cosign](https://docs.sigstore.dev/cosign/system_config/installati
 verifies that before you connect it:
 
 ```bash
-cosign verify ghcr.io/tym83/kyvernetria/catalog:v0.1.1 \
+cosign verify ghcr.io/tym83/kyvernetria/catalog:v0.1.2 \
   --certificate-identity https://github.com/tym83/kyvernetria/.github/workflows/publish.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-The version of the catalog, v0.1.1, is not the version of the distribution. This
+The version of the catalog, v0.1.2, is not the version of the distribution. This
 catalog installs Kyvernetria v0.3.0.
 
 ### Order the applications (tenant)
@@ -265,8 +265,8 @@ kubectl -n cozy-system get ocirepository tap-kyvernetria-catalog \
 ```
 
 ```text
-v0.1.1
-sha256:d6222eaae7aa8fa46b4470be81a871c56ba9a0e92651693decf680cca119c919
+v0.1.2
+sha256:…
 ```
 
 Right after `tap` the second line may still show the previous digest. Repeat
@@ -307,9 +307,9 @@ Cozystack and Flux are not needed.
 ### Install the handbook and the lab
 
 ```bash
-helm install handbook oci://ghcr.io/tym83/charts/kyvernetria-handbook --version 0.1.1 \
+helm install handbook oci://ghcr.io/tym83/charts/kyvernetria-handbook --version 0.1.2 \
   --namespace kyvernetria-docs --create-namespace --wait
-helm install lab oci://ghcr.io/tym83/charts/kyvernetria-lab --version 0.1.1 \
+helm install lab oci://ghcr.io/tym83/charts/kyvernetria-lab --version 0.1.2 \
   --namespace kyvernetria-docs --wait
 kubectl -n kyvernetria-docs port-forward service/lab 8080:80
 ```
@@ -347,7 +347,7 @@ This is the smallest cluster, with one control plane node and one worker. It
 needs 3.5 GiB of memory and 40 GiB of disk space at most:
 
 ```bash
-helm install demo oci://ghcr.io/tym83/charts/kyvernetria --version 0.1.1 \
+helm install demo oci://ghcr.io/tym83/charts/kyvernetria --version 0.1.2 \
   --namespace kyvernetria --create-namespace \
   --set controlPlane.replicas=1,controlPlane.memory=2Gi,workers.memory=1536Mi
 kubectl -n kyvernetria get virtualmachineinstances
