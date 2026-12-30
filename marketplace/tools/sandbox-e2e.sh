@@ -10,13 +10,14 @@
 # Environment:
 #   NAMESPACE        tenant namespace (required)
 #   CONTEXT          kubeconfig context (required)
+#   CLUSTER          release name of the cluster (default: kyvernetria-demo)
 #   CLUSTER_VALUES   values for the cluster  (default: the smallest that works)
 set -euo pipefail
 
 tools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "${tools}/../.." && pwd)"
 : "${NAMESPACE:?set NAMESPACE to a tenant namespace}" "${CONTEXT:?set CONTEXT}"
-CLUSTER=kyvernetria-demo
+CLUSTER="${CLUSTER:-kyvernetria-demo}"
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 
@@ -89,8 +90,30 @@ json.dump(pod, sys.stdout)' "${CLUSTER}-admin-kubeconfig" | k apply -f - >/dev/n
   say "waiting for the nodes"
   wait_for 1800 nodes_ready
   inside get nodes -o wide
+  say "which node expresses which build"
+  mosaic
   say "a workload, and the two admission plugins"
   workload
+}
+
+# mosaic runs kyvctl of the same release. With three nodes, one cluster in
+# four has a single build, so the check is only that every node has answered.
+mosaic() {
+  local version answer
+  version="$(sed -n 's/^version: //p' "${root}/marketplace/repos/kyvernetria/packages/apps/kyvernetria/values.yaml")"
+  k exec -i "${CLUSTER}-client" -- bash -s "${version}" <<'REMOTE'
+set -euo pipefail
+cd /tmp
+[ ! -x kyvctl ] || exit 0
+url="https://github.com/tym83/kyvernetria/releases/download/$1"
+asset="kyvctl-$1-linux-$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/').tar.gz"
+curl -fsSLO "${url}/${asset}"
+curl -fsSL "${url}/SHA256SUMS" | grep " [*]\?${asset}$" | sha256sum -c - >/dev/null
+tar -xzf "${asset}" kyvctl
+REMOTE
+  answer="$(k exec "${CLUSTER}-client" -- /tmp/kyvctl --kubeconfig /admin/admin.svc mosaic)"
+  echo "${answer}"
+  ! grep -qi "unreachable\|no answer" <<< "${answer}"
 }
 
 workload() {

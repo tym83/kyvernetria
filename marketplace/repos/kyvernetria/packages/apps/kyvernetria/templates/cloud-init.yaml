@@ -12,6 +12,10 @@ stringData:
     {{- with .Values.sshKeys }}
     ssh_authorized_keys: {{ toJson . }}
     {{- end }}
+    # A kernel that detects a lockup restarts the machine. That keeps the disk,
+    # and the bootstrap goes on where it was.
+    bootcmd:
+      - sysctl -w kernel.watchdog_thresh=30 kernel.softlockup_panic=1 kernel.panic_on_rcu_stall=1 kernel.panic=10
     write_files:
       - path: /etc/systemd/system/kyvernetria-bootstrap.service
         content: |

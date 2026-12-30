@@ -39,6 +39,14 @@ kubectl -n tenant-example get secret kyvernetria-demo-admin-kubeconfig -o jsonpa
 
 The API is reachable inside Cozystack only. To reach it from outside, set `external: true` for a LoadBalancer Service and `host` to the name or address you will use. Set `host` when you create the cluster, because it becomes part of the kube-apiservers' certificates.
 
+If a node does not arrive, read its installation log. Put your public key in `sshKeys` when you create the cluster, then:
+
+```bash
+virtctl -n tenant-example ssh ubuntu@vmi/kyvernetria-demo-worker-0 -c 'journalctl -u kyvernetria-bootstrap'
+```
+
+A failed installation is tried again until it succeeds.
+
 ## Disks and restarts
 
 **Without a `storageClass` a node loses its disk when its virtual machine restarts, and the data of etcd is on that disk.** A reboot from inside the node keeps the disk. A restart from the dashboard, an eviction, or a failed host does not.
