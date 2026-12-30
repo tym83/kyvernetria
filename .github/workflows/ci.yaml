@@ -25,6 +25,7 @@ jobs:
           test -z "$(gofmt -l .)"
           go vet ./...
           go test -race -count=3 ./...
+          GOOS=js GOARCH=wasm go vet .   # the same code in the browser labs
 
   lint:
     runs-on: ubuntu-latest
@@ -33,9 +34,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Shell scripts
         run: |
-          find hack deploy distro -name '*.sh' -print0 | xargs -0 -n1 bash -n
+          find hack deploy distro marketplace -name '*.sh' -print0 | xargs -0 -n1 bash -n
           shellcheck --version
-          find hack deploy distro -name '*.sh' -print0 | xargs -0 shellcheck -x
+          find hack deploy distro marketplace -name '*.sh' -print0 | xargs -0 shellcheck -x
       - name: kuberoot profile
         # The distribution rewrites kuberoot's edge profile; this fails when
         # edge changes under it.
@@ -100,3 +101,44 @@ jobs:
             ./pkg/scheduler/apis/config/... ./pkg/scheduler/framework/plugins/ ./pkg/scheduler/ ./cmd/kube-scheduler/app/... \
             ./cmd/kube-controller-manager/app/ ./plugin/pkg/auth/authorizer/rbac/bootstrappolicy/
           (cd staging/src/k8s.io/endpointslice && go test ./...)
+
+  catalog:
+    # The Cozystack catalog in marketplace/: charts, entries, node scripts.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: marketplace/site/go.mod
+          cache: false
+      - name: Checks, and the mistakes they have to notice
+        run: |
+          helm version --short
+          make -C marketplace check test
+      - name: Handbook generator
+        working-directory: marketplace/site
+        run: |
+          test -z "$(gofmt -l . ../labs)"
+          go vet ./...
+          go test ./...
+      - name: Cozystack's validator
+        run: |
+          marketplace/tools/cozypkg.sh "${RUNNER_TEMP}/bin"
+          make -C marketplace validate COZYPKG="${RUNNER_TEMP}/bin/cozypkg"
+
+  labs:
+    # Compiles the labs from the patched tree and solves each of them in a
+    # browser, rightly and wrongly.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: marketplace/site/go.mod
+          cache: false
+      - name: Build
+        run: marketplace/labs/build.sh all
+      - name: Test
+        run: marketplace/labs/tests/run.sh
